@@ -3,10 +3,14 @@ import logo from '../../assets/logo.png';
 import AdminLogin from './AdminLogin.jsx';
 import {
   checkApiHealth,
+  deleteCustomer,
   deleteDeal,
+  deleteInquiry,
   deleteProduct,
   getStoredSession,
+  loadCustomers,
   loadDeals,
+  loadInquiries,
   loadProducts,
   saveDeal,
   saveProduct,
@@ -57,9 +61,12 @@ function makeId(prefix, title) {
 
 export default function AdminApp({ onBackToStore }) {
   const [session, setSession] = useState(getStoredSession);
-  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products'
+  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products' | 'inquiries' | 'customers'
   const [products, setProducts] = useState([]);
   const [deals, setDeals] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiryFilter, setInquiryFilter] = useState('web3forms'); // 'web3forms' | 'all'
+  const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiStatus, setApiStatus] = useState('checking'); // 'checking' | 'live' | 'offline'
   const [search, setSearch] = useState('');
@@ -80,15 +87,21 @@ export default function AdminApp({ onBackToStore }) {
     if (!session) return;
     let cancelled = false;
     setLoading(true);
-    Promise.all([loadProducts(), loadDeals()])
-      .then(([p, d]) => {
+    Promise.allSettled([
+      loadProducts(),
+      loadDeals(),
+      loadInquiries(session.accessToken),
+      loadCustomers(session.accessToken),
+    ])
+      .then(([pRes, dRes, iRes, cRes]) => {
         if (cancelled) return;
-        setProducts(p);
-        setDeals(d);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        showNotice(err.message || 'Failed to load data from API.');
+        if (pRes.status === 'fulfilled') setProducts(pRes.value);
+        if (dRes.status === 'fulfilled') setDeals(dRes.value);
+        if (iRes.status === 'fulfilled') setInquiries(iRes.value);
+        if (cRes.status === 'fulfilled') setCustomers(cRes.value);
+        if (pRes.status === 'rejected' && dRes.status === 'rejected') {
+          showNotice(pRes.reason?.message || 'Failed to load data from API.');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -131,6 +144,33 @@ export default function AdminApp({ onBackToStore }) {
         d.title.toLowerCase().includes(q) || (d.tag || '').toLowerCase().includes(q)
     );
   }, [deals, search]);
+
+  const filteredInquiries = useMemo(() => {
+    const base =
+      inquiryFilter === 'web3forms'
+        ? inquiries.filter((i) => (i.source || '').toLowerCase() === 'web3forms')
+        : inquiries;
+    const q = search.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (i) =>
+        (i.name || '').toLowerCase().includes(q) ||
+        (i.email || '').toLowerCase().includes(q) ||
+        (i.phone || '').toLowerCase().includes(q) ||
+        (i.message || '').toLowerCase().includes(q)
+    );
+  }, [inquiries, inquiryFilter, search]);
+
+  const filteredCustomers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return customers;
+    return customers.filter(
+      (c) =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.email || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q)
+    );
+  }, [customers, search]);
 
   const lowStockDeals = useMemo(
     () => deals.filter((d) => Number(d.stockLeft) <= 8).length,
@@ -249,6 +289,28 @@ export default function AdminApp({ onBackToStore }) {
     }
   };
 
+  const handleDeleteInquiry = async (inq) => {
+    if (!window.confirm(`Delete inquiry from "${inq.name}"?`)) return;
+    try {
+      const updated = await deleteInquiry(inq.id, session.accessToken);
+      setInquiries(updated);
+      showNotice('Inquiry deleted.');
+    } catch (err) {
+      showNotice(err.message || 'Delete failed.');
+    }
+  };
+
+  const handleDeleteCustomer = async (cust) => {
+    if (!window.confirm(`Delete customer "${cust.name}"?`)) return;
+    try {
+      const updated = await deleteCustomer(cust.id, session.accessToken);
+      setCustomers(updated);
+      showNotice('Customer deleted.');
+    } catch (err) {
+      showNotice(err.message || 'Delete failed.');
+    }
+  };
+
   return (
     <div className="adm-shell">
       {/* Sidebar */}
@@ -290,6 +352,28 @@ export default function AdminApp({ onBackToStore }) {
           >
             Products
             <span className="adm-count">{products.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`adm-nav-btn${tab === 'inquiries' ? ' is-active' : ''}`}
+            onClick={() => {
+              setTab('inquiries');
+              setSearch('');
+            }}
+          >
+            Inquiries
+            <span className="adm-count">{inquiries.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`adm-nav-btn${tab === 'customers' ? ' is-active' : ''}`}
+            onClick={() => {
+              setTab('customers');
+              setSearch('');
+            }}
+          >
+            Customers
+            <span className="adm-count">{customers.length}</span>
           </button>
         </nav>
 
@@ -345,11 +429,37 @@ export default function AdminApp({ onBackToStore }) {
                 ? 'Dashboard'
                 : tab === 'deals'
                   ? 'Daily Deals'
-                  : 'Products'}
+                  : tab === 'products'
+                    ? 'Products'
+                    : tab === 'inquiries'
+                      ? 'Web3Forms Inquiries'
+                      : 'Customers'}
             </h1>
           </div>
 
           <div className="adm-header-actions">
+            {tab === 'inquiries' && (
+              <div className="adm-filter-group" role="tablist" aria-label="Filter inquiries">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inquiryFilter === 'web3forms'}
+                  className={`adm-filter-pill${inquiryFilter === 'web3forms' ? ' is-active' : ''}`}
+                  onClick={() => setInquiryFilter('web3forms')}
+                >
+                  Web3Forms
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inquiryFilter === 'all'}
+                  className={`adm-filter-pill${inquiryFilter === 'all' ? ' is-active' : ''}`}
+                  onClick={() => setInquiryFilter('all')}
+                >
+                  All
+                </button>
+              </div>
+            )}
             {tab !== 'dashboard' && (
               <input
                 type="search"
@@ -392,6 +502,16 @@ export default function AdminApp({ onBackToStore }) {
               <div className="adm-stat-card">
                 <span className="adm-stat-label">Active Daily Deals</span>
                 <span className="adm-stat-value">{deals.length}</span>
+              </div>
+              <div className="adm-stat-card">
+                <span className="adm-stat-label">Web3Forms Mails</span>
+                <span className="adm-stat-value">
+                  {inquiries.filter((i) => (i.source || '').toLowerCase() === 'web3forms').length}
+                </span>
+              </div>
+              <div className="adm-stat-card">
+                <span className="adm-stat-label">Customers</span>
+                <span className="adm-stat-value">{customers.length}</span>
               </div>
               <div className="adm-stat-card">
                 <span className="adm-stat-label">Avg. Deal Discount</span>
@@ -509,6 +629,100 @@ export default function AdminApp({ onBackToStore }) {
                           type="button"
                           className="adm-btn-danger"
                           onClick={() => handleDeleteDeal(deal)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : tab === 'inquiries' ? (
+          <div className="adm-table-card">
+            {filteredInquiries.length === 0 ? (
+              <p className="adm-empty">
+                No {inquiryFilter === 'web3forms' ? 'Web3Forms ' : ''}inquiries
+                yet.
+              </p>
+            ) : (
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th>Sender</th>
+                    <th>Mobile</th>
+                    <th>Message</th>
+                    <th>Source</th>
+                    <th>Date</th>
+                    <th className="adm-col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredInquiries.map((inq) => (
+                    <tr key={inq.id}>
+                      <td>
+                        <p className="adm-item-title">{inq.name}</p>
+                        <p className="adm-item-sub">{inq.email}</p>
+                      </td>
+                      <td>{inq.phone || '—'}</td>
+                      <td style={{ maxWidth: '22rem' }}>{inq.message}</td>
+                      <td>
+                        <span className="adm-pill">{inq.source || 'web3forms'}</span>
+                      </td>
+                      <td>
+                        {inq.created_at
+                          ? new Date(inq.created_at).toLocaleDateString()
+                          : '—'}
+                      </td>
+                      <td className="adm-col-actions">
+                        <button
+                          type="button"
+                          className="adm-btn-danger"
+                          onClick={() => handleDeleteInquiry(inq)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : tab === 'customers' ? (
+          <div className="adm-table-card">
+            {filteredCustomers.length === 0 ? (
+              <p className="adm-empty">No customers found.</p>
+            ) : (
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Joined</th>
+                    <th className="adm-col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCustomers.map((cust) => (
+                    <tr key={cust.id}>
+                      <td>
+                        <p className="adm-item-title">{cust.name}</p>
+                      </td>
+                      <td>{cust.email}</td>
+                      <td>{cust.phone || '—'}</td>
+                      <td>
+                        {cust.created_at
+                          ? new Date(cust.created_at).toLocaleDateString()
+                          : '—'}
+                      </td>
+                      <td className="adm-col-actions">
+                        <button
+                          type="button"
+                          className="adm-btn-danger"
+                          onClick={() => handleDeleteCustomer(cust)}
                         >
                           Delete
                         </button>

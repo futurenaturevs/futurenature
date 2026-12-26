@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Navbar from './Navbar.jsx';
 import WhatsAppBanner from './WhatsAppBanner.jsx';
 import Footer from './Footer.jsx';
+import { saveInquiry } from '../data/adminStore.js';
 import '../styles/home.css';
 import '../styles/contact-page.css';
 
@@ -112,6 +113,18 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
       if (!res.ok || !data?.success) {
         throw new Error(data?.message || 'Unable to send message right now.');
       }
+
+      // Also save inquiry to Supabase (source: web3forms) so Admin Inquiries can display & filter it
+      saveInquiry({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        message: form.message.trim(),
+        source: 'web3forms',
+      }).catch(() => {
+        // Non-fatal if DB table hasn't been created yet
+      });
+
       setSubmitted(true);
       setForm({ name: '', email: '', phone: '', message: '' });
     } catch (err) {

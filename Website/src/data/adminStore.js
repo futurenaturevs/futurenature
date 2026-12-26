@@ -167,3 +167,77 @@ export async function deleteDeal(id, token) {
   );
   return loadDeals();
 }
+
+/* ---------- Inquiries CRUD (Web3Forms + Website) ---------- */
+export async function saveInquiry(inquiry) {
+  return apiFetch('/api/inquiries', {
+    method: 'POST',
+    body: JSON.stringify(inquiry),
+  });
+}
+
+export async function loadInquiries(token) {
+  const rows = await apiFetch('/api/inquiries', { method: 'GET' }, token);
+  return Array.isArray(rows) ? rows : [];
+}
+
+export async function deleteInquiry(id, token) {
+  await apiFetch(
+    `/api/inquiries/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+    token
+  );
+  return loadInquiries(token);
+}
+
+/* ---------- Customers Auth & Admin CRUD ---------- */
+const CUSTOMER_SESSION_KEY = 'fn_customer_session_v1';
+
+export function getCustomerSession() {
+  return readJson(CUSTOMER_SESSION_KEY, null);
+}
+
+export function signOutCustomer() {
+  localStorage.removeItem(CUSTOMER_SESSION_KEY);
+}
+
+export async function signUpCustomer({ name, email, phone, password }) {
+  const data = await apiFetch('/api/customer/signup', {
+    method: 'POST',
+    body: JSON.stringify({ name, email, phone, password }),
+  });
+  if (data?.accessToken && data?.customer) {
+    writeJson(CUSTOMER_SESSION_KEY, {
+      ...data.customer,
+      accessToken: data.accessToken,
+    });
+  }
+  return data;
+}
+
+export async function signInCustomer({ email, password }) {
+  const data = await apiFetch('/api/customer/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  const session = {
+    ...(data?.customer || {}),
+    accessToken: data?.accessToken || '',
+  };
+  writeJson(CUSTOMER_SESSION_KEY, session);
+  return session;
+}
+
+export async function loadCustomers(token) {
+  const rows = await apiFetch('/api/customers', { method: 'GET' }, token);
+  return Array.isArray(rows) ? rows : [];
+}
+
+export async function deleteCustomer(id, token) {
+  await apiFetch(
+    `/api/customers/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+    token
+  );
+  return loadCustomers(token);
+}

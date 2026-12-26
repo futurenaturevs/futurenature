@@ -8,6 +8,7 @@ const EXCLUDED_SELECTOR = [
   '.meli-nav',
   '.adm-shell',
   '.adm-login-page',
+  '.auth-modal-backdrop',
 ].join(', ');
 
 const HEADING_SELECTOR = [

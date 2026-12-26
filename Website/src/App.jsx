@@ -5,6 +5,8 @@ import RecipesPage from './components/RecipesPage.jsx';
 import AboutPage from './components/AboutPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import SplashScreen from './components/SplashScreen.jsx';
+import AuthModal from './components/AuthModal.jsx';
+import { getCustomerSession } from './data/adminStore.js';
 import './styles/scroll-animations.css';
 import useScrollAnimations from './utils/useScrollAnimations.js';
 
@@ -18,6 +20,15 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
   const [currentPage, setCurrentPage] = useState('home');
   const [bagCount, setBagCount] = useState(0);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [customer, setCustomer] = useState(getCustomerSession);
+
+  // Open customer login/signup modal from any Navbar Profile button
+  useEffect(() => {
+    const onOpenAuth = () => setAuthOpen(true);
+    window.addEventListener('fn:open-auth', onOpenAuth);
+    return () => window.removeEventListener('fn:open-auth', onOpenAuth);
+  }, []);
 
   // Sync browser back/forward navigation
   useEffect(() => {
@@ -120,6 +131,12 @@ export default function App() {
     <>
       {renderPage()}
       {!splashDone && <SplashScreen onComplete={handleSplashComplete} />}
+      <AuthModal
+        open={authOpen}
+        customer={customer}
+        onClose={() => setAuthOpen(false)}
+        onAuthChange={setCustomer}
+      />
     </>
   );
 }

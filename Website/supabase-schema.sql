@@ -33,9 +33,29 @@ create table if not exists public.daily_deals (
   created_at timestamptz default now()
 );
 
+create table if not exists public.inquiries (
+  id text primary key,
+  name text not null,
+  email text not null,
+  phone text default '',
+  message text not null,
+  source text not null default 'web3forms',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.customers (
+  id text primary key,
+  name text not null,
+  email text unique not null,
+  phone text default '',
+  created_at timestamptz default now()
+);
+
 -- Enable Row Level Security
 alter table public.products enable row level security;
 alter table public.daily_deals enable row level security;
+alter table public.inquiries enable row level security;
+alter table public.customers enable row level security;
 
 -- Public read access for shoppers
 create policy "Public can read products"
@@ -54,3 +74,23 @@ create policy "Authenticated users manage daily deals"
   on public.daily_deals for all
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
+
+-- Inquiries: anyone can submit via Contact form; authenticated admins read/delete
+create policy "Public can submit inquiries"
+  on public.inquiries for insert with check (true);
+
+create policy "Authenticated users read inquiries"
+  on public.inquiries for select using (auth.role() = 'authenticated');
+
+create policy "Authenticated users delete inquiries"
+  on public.inquiries for delete using (auth.role() = 'authenticated');
+
+-- Customers: public signup insert; authenticated admins read/delete
+create policy "Public can create customer profile"
+  on public.customers for insert with check (true);
+
+create policy "Authenticated users read customers"
+  on public.customers for select using (auth.role() = 'authenticated');
+
+create policy "Authenticated users delete customers"
+  on public.customers for delete using (auth.role() = 'authenticated');

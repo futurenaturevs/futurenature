@@ -368,6 +368,193 @@ app.delete('/api/deals/:id', requireAuth, async (req, res) => {
   }
 });
 
+/* ---------- Inquiries Routes (Web3Forms + Website) ---------- */
+app.get('/api/inquiries', requireAuth, async (_req, res) => {
+  try {
+    const rows = await supabaseRequest(
+      '/rest/v1/inquiries?select=*&order=created_at.desc',
+      { method: 'GET' },
+      _req.accessToken
+    );
+    return res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ error: err.message || 'Failed to fetch inquiries.' });
+  }
+});
+
+app.post('/api/inquiries', async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const phone = String(req.body?.phone || '').trim();
+    const message = String(req.body?.message || '').trim();
+    const source = String(req.body?.source || 'web3forms').trim().toLowerCase();
+
+    if (!name || !email || !message) {
+      return res
+        .status(400)
+        .json({ error: 'Name, email, and message are required.' });
+    }
+
+    const payload = {
+      id: `inq-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      email,
+      phone,
+      message,
+      source: source || 'web3forms',
+    };
+
+    await supabaseRequest('/rest/v1/inquiries', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(payload),
+    });
+
+    return res.status(201).json(payload);
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ error: err.message || 'Failed to save inquiry.' });
+  }
+});
+
+app.delete('/api/inquiries/:id', requireAuth, async (req, res) => {
+  try {
+    const id = req.params.id;
+    await supabaseRequest(
+      `/rest/v1/inquiries?id=eq.${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      req.accessToken
+    );
+    return res.status(204).end();
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ error: err.message || 'Failed to delete inquiry.' });
+  }
+});
+
+/* ---------- Customers Auth & Admin Routes ---------- */
+app.post('/api/customer/signup', async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const phone = String(req.body?.phone || '').trim();
+    const password = String(req.body?.password || '');
+
+    if (!name || !email || !password) {
+      return res
+        .status(400)
+        .json({ error: 'Name, email, and password are required.' });
+    }
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    const authData = await supabaseRequest('/auth/v1/signup', {
+      method: 'POST',
+      body: JSON.stringify({
+        email,
+        password,
+        data: { name, phone },
+      }),
+    });
+
+    const userId =
+      authData?.user?.id ||
+      authData?.id ||
+      `cust-${Date.now().toString(36)}`;
+
+    const profile = { id: userId, name, email, phone };
+    try {
+      await supabaseRequest('/rest/v1/customers', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(profile),
+      });
+    } catch {
+      // Non-fatal if customer row already exists
+    }
+
+    return res.status(201).json({
+      customer: profile,
+      accessToken: authData?.access_token || null,
+      needsEmailConfirm: !authData?.access_token,
+    });
+  } catch (err) {
+    return res
+      .status(err.status || 400)
+      .json({ error: err.message || 'Could not create account.' });
+  }
+});
+
+app.post('/api/customer/login', async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const data = await supabaseRequest('/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+
+    const userMeta = data.user?.user_metadata || {};
+    return res.json({
+      customer: {
+        id: data.user?.id || '',
+        name: userMeta.name || email.split('@')[0],
+        email: data.user?.email || email,
+        phone: userMeta.phone || '',
+      },
+      accessToken: data.access_token,
+    });
+  } catch (err) {
+    return res
+      .status(err.status || 401)
+      .json({ error: err.message || 'Invalid email or password.' });
+  }
+});
+
+app.get('/api/customers', requireAuth, async (req, res) => {
+  try {
+    const rows = await supabaseRequest(
+      '/rest/v1/customers?select=*&order=created_at.desc',
+      { method: 'GET' },
+      req.accessToken
+    );
+    return res.json(Array.isArray(rows) ? rows : []);
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ error: err.message || 'Failed to fetch customers.' });
+  }
+});
+
+app.delete('/api/customers/:id', requireAuth, async (req, res) => {
+  try {
+    const id = req.params.id;
+    await supabaseRequest(
+      `/rest/v1/customers?id=eq.${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      req.accessToken
+    );
+    return res.status(204).end();
+  } catch (err) {
+    return res
+      .status(err.status || 500)
+      .json({ error: err.message || 'Failed to delete customer.' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`[futurenature-api] running on http://localhost:${PORT}`);
 });

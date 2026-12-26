@@ -65,7 +65,8 @@ export default function Navbar({
           <button
             type="button"
             className="meli-icon-btn"
-            aria-label="Profile"
+            aria-label="Profile / Login"
+            onClick={() => window.dispatchEvent(new CustomEvent('fn:open-auth'))}
           >
             <svg
               viewBox="0 0 24 24"
