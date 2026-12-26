@@ -69,6 +69,16 @@ const RISE_SELECTOR = [
   '.cert-eyebrow',
   '.cert-checks li',
   '.about-value-text',
+  /* About Journey */
+  '.journey-eyebrow',
+  '.journey-subtitle',
+  '.journey-step-label',
+  '.journey-card-sub',
+  '.journey-principle-kicker',
+  '.journey-principle-text',
+  '.journey-card-desc',
+  '.journey-tamil-title',
+  '.journey-tamil-text',
   /* Contact Page */
   '.contact-eyebrow',
   '.contact-lead',
@@ -106,6 +116,9 @@ const CONTENT_SELECTOR = [
   '.cert-card',
   '.about-stat-item',
   '.about-value-card',
+  /* About Journey */
+  '.journey-card',
+  '.journey-hex-wrap',
   /* Contact Page */
   '.contact-v-divider',
   '.contact-info-card',

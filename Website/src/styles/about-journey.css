@@ -1,0 +1,417 @@
+/* Unified About Journey: Principles + Process (Dark Espresso & Honey Gold) */
+.about-journey {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  padding: 5.5rem clamp(1.5rem, 4vw, 5.2rem) 7rem;
+  border-top: 1px solid rgba(59, 36, 18, 0.08);
+}
+
+.journey-inner {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Header */
+.journey-header {
+  text-align: center;
+  max-width: 44rem;
+  margin: 0 auto 4.8rem;
+}
+
+.journey-eyebrow {
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a96317;
+  margin-bottom: 0.75rem;
+}
+
+.journey-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 5rem;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 0.95rem;
+}
+
+.journey-title em {
+  font-style: italic;
+  color: #b46514;
+}
+
+.journey-subtitle {
+  font-size: 1.12rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Timeline container */
+.journey-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+  padding: 0.75rem 0;
+}
+
+.journey-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(232, 154, 28, 0.16) 0%,
+    #e89a1c 10%,
+    #f0b44c 50%,
+    #e89a1c 90%,
+    rgba(232, 154, 28, 0.16) 100%
+  );
+  z-index: 1;
+}
+
+/* Alternating row */
+.journey-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.journey-col {
+  display: flex;
+  align-items: center;
+}
+
+.journey-col--primary {
+  justify-content: flex-end;
+}
+
+.journey-col--secondary {
+  justify-content: flex-start;
+}
+
+/* Center numbered gold badge */
+.journey-marker-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.journey-marker {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--bg-color);
+  border: 2px solid #e89a1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 0.45rem var(--bg-color);
+}
+
+.journey-marker span {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e89a1c 0%, #c0740e 100%);
+  color: #24150a;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.35rem 0.9rem rgba(232, 154, 28, 0.32);
+}
+
+/* Dark Espresso & Honey-Gold Card */
+.journey-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 46rem;
+  background: linear-gradient(155deg, #3b2412 0%, #24150a 100%);
+  border: 1px solid rgba(232, 154, 28, 0.32);
+  border-top: 3px solid #e89a1c;
+  border-radius: 1.45rem;
+  padding: 2.75rem 2.75rem 2.55rem;
+  color: #fbf2e2;
+  box-shadow: 0 1.4rem 3rem rgba(36, 21, 10, 0.2);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.journey-card::before {
+  content: '';
+  position: absolute;
+  top: -5rem;
+  right: -5rem;
+  width: 15rem;
+  height: 15rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 154, 28, 0.22) 0%,
+    rgba(232, 154, 28, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.journey-card::after {
+  content: '';
+  position: absolute;
+  inset: 0.65rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(240, 180, 76, 0.14);
+  pointer-events: none;
+}
+
+.journey-card:hover {
+  transform: translateY(-0.36rem);
+  border-color: rgba(240, 180, 76, 0.62);
+  box-shadow: 0 1.85rem 3.4rem rgba(36, 21, 10, 0.28);
+}
+
+.journey-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+.journey-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e89a1c 0%, #c0740e 100%);
+  color: #24150a;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 0.45rem 1.1rem rgba(232, 154, 28, 0.28);
+}
+
+.journey-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.journey-step-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0b44c;
+}
+
+.journey-card-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 235, 217, 0.68);
+}
+
+.journey-card-title {
+  position: relative;
+  z-index: 1;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 2.65rem;
+  line-height: 1.06;
+  color: #fbf2e2;
+  margin-bottom: 1rem;
+}
+
+.journey-divider {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(240, 180, 76, 0.45) 0%,
+    rgba(240, 180, 76, 0.12) 100%
+  );
+  margin-bottom: 1.35rem;
+}
+
+/* Integrated Principle Block */
+.journey-principle {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 0.8rem;
+  background-color: rgba(240, 180, 76, 0.08);
+  border: 1px solid rgba(240, 180, 76, 0.2);
+}
+
+.journey-principle-kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f0b44c;
+  margin-bottom: 0.35rem;
+}
+
+.journey-principle-text {
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: rgba(251, 242, 226, 0.92);
+}
+
+.journey-card-desc {
+  position: relative;
+  z-index: 1;
+  font-size: 1.03rem;
+  line-height: 1.65;
+  color: rgba(245, 235, 217, 0.8);
+  margin-bottom: 1.5rem;
+}
+
+/* Tamil Callout Box on Espresso */
+.journey-tamil-box {
+  position: relative;
+  z-index: 1;
+  background-color: rgba(232, 154, 28, 0.1);
+  border-left: 3.5px solid #e89a1c;
+  border-radius: 0.75rem;
+  padding: 1.15rem 1.35rem;
+  font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+}
+
+.journey-tamil-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #fbf2e2;
+  margin-bottom: 0.38rem;
+}
+
+.journey-tamil-text {
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: rgba(245, 235, 217, 0.78);
+}
+
+/* Hexagon Image */
+.journey-hex-wrap {
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.2rem;
+}
+
+.journey-hex {
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 1.1 / 1;
+  clip-path: polygon(25% 2%, 75% 2%, 99% 50%, 75% 98%, 25% 98%, 1% 50%);
+  overflow: hidden;
+  background-color: #e9decb;
+  box-shadow: 0 1.5rem 3rem rgba(59, 36, 18, 0.18);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.journey-hex:hover {
+  transform: scale(1.03);
+}
+
+.journey-hex-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Responsive Portrait / Tablet / Mobile */
+@media (max-aspect-ratio: 1099/1000) {
+  .about-journey {
+    padding: 4.2rem clamp(1.5rem, 5vw, 2.6rem) 5.2rem;
+  }
+
+  .journey-header {
+    margin-bottom: 3.2rem;
+  }
+
+  .journey-title {
+    font-size: 3.7rem;
+  }
+
+  .journey-line {
+    left: 2rem;
+    transform: none;
+  }
+
+  .journey-timeline {
+    gap: 3.2rem;
+  }
+
+  .journey-row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1.35rem;
+    align-items: flex-start;
+  }
+
+  .journey-marker-col {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-content: flex-start;
+    padding-top: 0.35rem;
+  }
+
+  .journey-col--primary,
+  .journey-col--secondary {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  /* Keep card above hex image on mobile for right-aligned rows too */
+  .journey-row--right .journey-col--secondary {
+    grid-row: 1;
+  }
+
+  .journey-row--right .journey-col--primary {
+    grid-row: 2;
+  }
+
+  .journey-card {
+    max-width: 100%;
+    padding: 2rem 1.75rem;
+  }
+
+  .journey-card-title {
+    font-size: 2rem;
+  }
+
+  .journey-hex-wrap {
+    max-width: 22rem;
+    padding: 0;
+  }
+}

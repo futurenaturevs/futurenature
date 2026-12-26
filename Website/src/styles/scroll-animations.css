@@ -124,6 +124,11 @@ html .about-value-card[data-scroll-anim="content"].is-inview:hover {
   transition-delay: 0ms;
 }
 
+html .journey-card[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.36rem, 0);
+  transition-delay: 0ms;
+}
+
 html .meli-cta[data-scroll-anim="content"].is-inview:hover {
   transform: translate3d(0, -0.15rem, 0);
   transition-delay: 0ms;

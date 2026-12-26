@@ -2,30 +2,12 @@ import { useEffect } from 'react';
 import Navbar from './Navbar.jsx';
 import AboutGallery from './AboutGallery.jsx';
 import PurityCertCard from './PurityCertCard.jsx';
-import ProcessSection from './ProcessSection.jsx';
+import AboutJourney from './AboutJourney.jsx';
 import WhatsAppBanner from './WhatsAppBanner.jsx';
 import Footer from './Footer.jsx';
 import processAlchemy from '../assets/process-alchemy.jpg';
 import '../styles/home.css';
 import '../styles/about-page.css';
-
-const VALUES = [
-  {
-    number: '01',
-    title: 'Unheated Purity',
-    text: 'Every batch is cold-extracted and gently strained so natural pollen, live enzymes, and delicate floral notes remain intact.',
-  },
-  {
-    number: '02',
-    title: 'Ethical Beekeeping',
-    text: 'We always leave abundant honey stores for our colonies, placing bee health and biodiversity ahead of harvest volume.',
-  },
-  {
-    number: '03',
-    title: 'Small-Batch Care',
-    text: 'Bottled seasonally in glass jars directly from single-origin apiaries — traceable, honest, and slow by nature.',
-  },
-];
 
 export default function AboutPage({ bagCount = 0, onNavigate }) {
   useEffect(() => {
@@ -97,40 +79,17 @@ export default function AboutPage({ bagCount = 0, onNavigate }) {
           </div>
         </section>
 
-        {/* Government Certified Purity (FSSAI) Card */}
-        <PurityCertCard />
-
-        {/* Values */}
-        <section className="about-values" aria-labelledby="values-heading">
-          <div className="about-values-header">
-            <p className="about-eyebrow">OUR PROMISE</p>
-            <h2 id="values-heading" className="about-sub-title">
-              Guided by Three Principles
-            </h2>
-          </div>
-
-          <div className="about-values-grid">
-            {VALUES.map((val, idx) => (
-              <article
-                key={val.number}
-                className="about-value-card"
-                style={{ '--card-delay': `${idx * 80}ms` }}
-              >
-                <span className="about-value-num">{val.number}</span>
-                <h3 className="about-value-title">{val.title}</h3>
-                <p className="about-value-text">{val.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {/* Order via WhatsApp Banner */}
+        <WhatsAppBanner />
 
         {/* Apiary Gallery */}
         <AboutGallery />
 
-        {/* Process Timeline */}
-        <ProcessSection />
+        {/* Combined Promise & Process Journey */}
+        <AboutJourney />
 
-        <WhatsAppBanner />
+        {/* Government Certified Purity (FSSAI) Card */}
+        <PurityCertCard />
       </main>
 
       <Footer />

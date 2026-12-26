@@ -50,7 +50,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://wa.me/?text=Hi%20FutureNature!%20I%20would%20like%20to%20order%20fresh%20raw%20honey."
+                href="https://wa.me/917418187578?text=Hi%20FutureNature!%20I%20would%20like%20to%20order%20fresh%20raw%20honey."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="fn-social-btn"
@@ -111,7 +111,7 @@ export default function Footer() {
                 </button>
               </form>
             )}
-            <p className="fn-footer-contact">hello@futurenature.in</p>
+            <p className="fn-footer-contact">futurenatureofficial@gmail.com</p>
           </div>
         </div>
 
