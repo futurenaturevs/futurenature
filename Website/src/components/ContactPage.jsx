@@ -8,13 +8,6 @@ import '../styles/contact-page.css';
 const WHATSAPP_URL =
   'https://wa.me/917418187578?text=Hi%20FutureNature!%20I%20have%20a%20question%20about%20your%20raw%20honey.';
 
-const TOPICS = [
-  'Order Inquiry',
-  'Wholesale / Gifts',
-  'Apiary Visit',
-  'Other',
-];
-
 const CONTACT_INFO = [
   {
     id: 'location',
@@ -67,7 +60,7 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
   const [form, setForm] = useState({
     name: '',
     email: '',
-    subject: TOPICS[0],
+    phone: '',
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
@@ -81,15 +74,18 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleTopicSelect = (topic) => {
-    setForm((prev) => ({ ...prev, subject: topic }));
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
+    if (
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      !form.message.trim()
+    ) {
+      return;
+    }
     setSubmitted(true);
-    setForm({ name: '', email: '', subject: TOPICS[0], message: '' });
+    setForm({ name: '', email: '', phone: '', message: '' });
   };
 
   return (
@@ -252,30 +248,17 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
                     </label>
                   </div>
 
-                  <div className="contact-field">
-                    <span>Topic</span>
-                    <div
-                      className="contact-topic-group"
-                      role="radiogroup"
-                      aria-label="Message topic"
-                    >
-                      {TOPICS.map((topic) => {
-                        const isActive = form.subject === topic;
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            role="radio"
-                            aria-checked={isActive}
-                            className={`contact-topic-pill${isActive ? ' is-active' : ''}`}
-                            onClick={() => handleTopicSelect(topic)}
-                          >
-                            {topic}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <label className="contact-field">
+                    <span>Mobile Number</span>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={form.phone}
+                      onChange={handleChange}
+                      placeholder="+91 74181 87578"
+                      required
+                    />
+                  </label>
 
                   <label className="contact-field">
                     <span>Message</span>
