@@ -600,52 +600,80 @@ export default function AdminApp({ onBackToStore }) {
                     {/* 4, 5 & 6. Price, Discount Price, Display Price */}
                     <div className="adm-form-row adm-form-row-3">
                       <label className="adm-field">
-                        <span>Price</span>
+                        <span>Price (₹)</span>
                         <input
                           type="number"
                           min="0"
                           step="0.01"
                           required
                           value={formData.price ?? ''}
-                          onChange={(e) =>
-                            setFormData({ ...formData, price: e.target.value })
-                          }
-                          placeholder="500"
+                          onChange={(e) => {
+                            const nextPrice = e.target.value;
+                            const p = parseFloat(nextPrice);
+                            const d = parseFloat(formData.discountPrice);
+                            const calc =
+                              Number.isFinite(p) && p >= 0
+                                ? Math.max(
+                                    0,
+                                    Math.round(
+                                      (p - (Number.isFinite(d) && d > 0 ? d : 0)) *
+                                        100
+                                    ) / 100
+                                  )
+                                : '';
+                            setFormData((prev) => ({
+                              ...prev,
+                              price: nextPrice,
+                              displayPrice: calc === '' ? '' : String(calc),
+                            }));
+                          }}
+                          placeholder="100"
                         />
                       </label>
 
                       <label className="adm-field">
-                        <span>Discount Price</span>
+                        <span>Discount Price (₹)</span>
                         <input
                           type="number"
                           min="0"
                           step="0.01"
                           value={formData.discountPrice ?? ''}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              discountPrice: e.target.value,
-                            })
-                          }
-                          placeholder="50"
+                          onChange={(e) => {
+                            const nextDiscount = e.target.value;
+                            const p = parseFloat(formData.price);
+                            const d = parseFloat(nextDiscount);
+                            const calc =
+                              Number.isFinite(p) && p >= 0
+                                ? Math.max(
+                                    0,
+                                    Math.round(
+                                      (p - (Number.isFinite(d) && d > 0 ? d : 0)) *
+                                        100
+                                    ) / 100
+                                  )
+                                : '';
+                            setFormData((prev) => ({
+                              ...prev,
+                              discountPrice: nextDiscount,
+                              displayPrice: calc === '' ? '' : String(calc),
+                            }));
+                          }}
+                          placeholder="90"
                         />
                       </label>
 
                       <label className="adm-field">
-                        <span>Display price</span>
+                        <span>
+                          Display price (₹){' '}
+                          <small className="adm-auto-hint">· Auto</small>
+                        </span>
                         <input
                           type="number"
                           min="0"
                           step="0.01"
-                          required
+                          readOnly
                           value={formData.displayPrice ?? ''}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              displayPrice: e.target.value,
-                            })
-                          }
-                          placeholder="450"
+                          placeholder="10"
                         />
                       </label>
                     </div>
@@ -864,23 +892,34 @@ export default function AdminApp({ onBackToStore }) {
                       <p className="adm-preview-desc">{formData.description}</p>
                     )}
                     <div className="adm-preview-footer">
-                      <span className="adm-preview-price">
-                        ₹
-                        {modalType === 'product'
-                          ? formData.displayPrice || formData.price || '0'
-                          : formData.price || '0'}
-                      </span>
-                      {modalType === 'product' &&
-                      formData.price &&
-                      formData.displayPrice &&
-                      Number(formData.price) > Number(formData.displayPrice) ? (
-                        <span className="adm-strike">₹{formData.price}</span>
-                      ) : (
-                        formData.originalPrice && (
-                          <span className="adm-strike">
-                            ₹{formData.originalPrice}
+                      {modalType === 'product' ? (
+                        <>
+                          {formData.price !== '' &&
+                            formData.displayPrice !== '' &&
+                            Number(formData.price) >
+                              Number(formData.displayPrice) && (
+                              <span className="adm-strike">
+                                ₹{formData.price}
+                              </span>
+                            )}
+                          <span className="adm-preview-price">
+                            ₹
+                            {formData.displayPrice !== ''
+                              ? formData.displayPrice
+                              : formData.price || '0'}
                           </span>
-                        )
+                        </>
+                      ) : (
+                        <>
+                          <span className="adm-preview-price">
+                            ₹{formData.price || '0'}
+                          </span>
+                          {formData.originalPrice && (
+                            <span className="adm-strike">
+                              ₹{formData.originalPrice}
+                            </span>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
