@@ -259,6 +259,7 @@ export default function useScrollAnimations(pageKey, splashDone = true) {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        const vh = window.innerHeight || document.documentElement.clientHeight;
         entries.forEach((entry) => {
           const el = entry.target;
           if (entry.isIntersecting) {
@@ -280,14 +281,19 @@ export default function useScrollAnimations(pageKey, splashDone = true) {
             if (el.matches('.deal-card, .prod-card')) {
               return;
             }
-            // Reset cleanly when scrolled out so every scroll replays
-            el.classList.remove('is-inview');
+            // Hysteresis: only reset when the element is fully outside the
+            // viewport (with a buffer) so transform shifts cannot cause
+            // an edge flicker loop.
+            const rect = entry.boundingClientRect;
+            if (rect.bottom < -40 || rect.top > vh + 40) {
+              el.classList.remove('is-inview');
+            }
           }
         });
       },
       {
-        threshold: 0.08,
-        rootMargin: '0px 0px -4% 0px',
+        threshold: 0.01,
+        rootMargin: '0px 0px -2% 0px',
       }
     );
 
