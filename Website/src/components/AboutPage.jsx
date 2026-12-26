@@ -9,13 +9,6 @@ import processAlchemy from '../assets/process-alchemy.jpg';
 import '../styles/home.css';
 import '../styles/about-page.css';
 
-const STATS = [
-  { value: '100%', label: 'Raw & Unheated' },
-  { value: '40+', label: 'Partner Hives' },
-  { value: '0', label: 'Added Sugars' },
-  { value: '3', label: 'Seasonal Harvests' },
-];
-
 const VALUES = [
   {
     number: '01',
@@ -106,16 +99,6 @@ export default function AboutPage({ bagCount = 0, onNavigate }) {
 
         {/* Government Certified Purity (FSSAI) Card */}
         <PurityCertCard />
-
-        {/* Stats Strip */}
-        <section className="about-stats" aria-label="FutureNature highlights">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="about-stat-item">
-              <span className="about-stat-value">{stat.value}</span>
-              <span className="about-stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </section>
 
         {/* Values */}
         <section className="about-values" aria-labelledby="values-heading">
