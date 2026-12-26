@@ -8,10 +8,20 @@ const PORT = Number(process.env.PORT) || 4000;
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
-const CORS_ORIGINS = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+const DEFAULT_ORIGINS = [
+  'https://futurenaturevs.netlify.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+const CORS_ORIGINS = Array.from(
+  new Set([
+    ...DEFAULT_ORIGINS,
+    ...(process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map((o) => o.trim().replace(/\/$/, ''))
+      .filter(Boolean),
+  ])
+);
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
   console.warn(
