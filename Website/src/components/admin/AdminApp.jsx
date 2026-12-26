@@ -5,12 +5,10 @@ import {
   checkApiHealth,
   deleteCustomer,
   deleteDeal,
-  deleteInquiry,
   deleteProduct,
   getStoredSession,
   loadCustomers,
   loadDeals,
-  loadInquiries,
   loadProducts,
   saveDeal,
   saveProduct,
@@ -61,11 +59,9 @@ function makeId(prefix, title) {
 
 export default function AdminApp({ onBackToStore }) {
   const [session, setSession] = useState(getStoredSession);
-  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products' | 'inquiries' | 'customers'
+  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products' | 'customers'
   const [products, setProducts] = useState([]);
   const [deals, setDeals] = useState([]);
-  const [inquiries, setInquiries] = useState([]);
-  const [inquiryFilter, setInquiryFilter] = useState('web3forms'); // 'web3forms' | 'all'
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiStatus, setApiStatus] = useState('checking'); // 'checking' | 'live' | 'offline'
@@ -77,10 +73,6 @@ export default function AdminApp({ onBackToStore }) {
   const [isNewItem, setIsNewItem] = useState(true);
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
-
-  // Reply modal state
-  const [replyInquiry, setReplyInquiry] = useState(null);
-  const [replyText, setReplyText] = useState('');
 
   const showNotice = (msg) => {
     setNotice(msg);
@@ -94,14 +86,12 @@ export default function AdminApp({ onBackToStore }) {
     Promise.allSettled([
       loadProducts(),
       loadDeals(),
-      loadInquiries(session.accessToken),
       loadCustomers(session.accessToken),
     ])
-      .then(([pRes, dRes, iRes, cRes]) => {
+      .then(([pRes, dRes, cRes]) => {
         if (cancelled) return;
         if (pRes.status === 'fulfilled') setProducts(pRes.value);
         if (dRes.status === 'fulfilled') setDeals(dRes.value);
-        if (iRes.status === 'fulfilled') setInquiries(iRes.value);
         if (cRes.status === 'fulfilled') setCustomers(cRes.value);
         if (pRes.status === 'rejected' && dRes.status === 'rejected') {
           showNotice(pRes.reason?.message || 'Failed to load data from API.');
@@ -148,22 +138,6 @@ export default function AdminApp({ onBackToStore }) {
         d.title.toLowerCase().includes(q) || (d.tag || '').toLowerCase().includes(q)
     );
   }, [deals, search]);
-
-  const filteredInquiries = useMemo(() => {
-    const base =
-      inquiryFilter === 'web3forms'
-        ? inquiries.filter((i) => (i.source || '').toLowerCase() === 'web3forms')
-        : inquiries;
-    const q = search.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
-      (i) =>
-        (i.name || '').toLowerCase().includes(q) ||
-        (i.email || '').toLowerCase().includes(q) ||
-        (i.phone || '').toLowerCase().includes(q) ||
-        (i.message || '').toLowerCase().includes(q)
-    );
-  }, [inquiries, inquiryFilter, search]);
 
   const filteredCustomers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -293,37 +267,6 @@ export default function AdminApp({ onBackToStore }) {
     }
   };
 
-  const handleDeleteInquiry = async (inq) => {
-    if (!window.confirm(`Delete inquiry from "${inq.name}"?`)) return;
-    try {
-      const updated = await deleteInquiry(inq.id, session.accessToken);
-      setInquiries(updated);
-      showNotice('Inquiry deleted.');
-    } catch (err) {
-      showNotice(err.message || 'Delete failed.');
-    }
-  };
-
-  const openReply = (inq) => {
-    setReplyInquiry(inq);
-    setReplyText(
-      `Hi ${inq.name || 'there'},\n\nThank you for contacting FutureNature! `
-    );
-  };
-
-  const buildMailtoHref = (inq, body) => {
-    const subject = encodeURIComponent('Re: Your Inquiry — FutureNature');
-    const encodedBody = encodeURIComponent(body || '');
-    return `mailto:${inq.email}?subject=${subject}&body=${encodedBody}`;
-  };
-
-  const buildWhatsAppHref = (inq, body) => {
-    const digits = String(inq.phone || '').replace(/\D/g, '');
-    if (!digits) return '';
-    const fullNumber = digits.length === 10 ? `91${digits}` : digits;
-    return `https://wa.me/${fullNumber}?text=${encodeURIComponent(body || '')}`;
-  };
-
   const handleDeleteCustomer = async (cust) => {
     if (!window.confirm(`Delete customer "${cust.name}"?`)) return;
     try {
@@ -376,17 +319,6 @@ export default function AdminApp({ onBackToStore }) {
           >
             Products
             <span className="adm-count">{products.length}</span>
-          </button>
-          <button
-            type="button"
-            className={`adm-nav-btn${tab === 'inquiries' ? ' is-active' : ''}`}
-            onClick={() => {
-              setTab('inquiries');
-              setSearch('');
-            }}
-          >
-            Inquiries
-            <span className="adm-count">{inquiries.length}</span>
           </button>
           <button
             type="button"
@@ -455,35 +387,11 @@ export default function AdminApp({ onBackToStore }) {
                   ? 'Daily Deals'
                   : tab === 'products'
                     ? 'Products'
-                    : tab === 'inquiries'
-                      ? 'Web3Forms Inquiries'
-                      : 'Customers'}
+                    : 'Customers'}
             </h1>
           </div>
 
           <div className="adm-header-actions">
-            {tab === 'inquiries' && (
-              <div className="adm-filter-group" role="tablist" aria-label="Filter inquiries">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inquiryFilter === 'web3forms'}
-                  className={`adm-filter-pill${inquiryFilter === 'web3forms' ? ' is-active' : ''}`}
-                  onClick={() => setInquiryFilter('web3forms')}
-                >
-                  Web3Forms
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={inquiryFilter === 'all'}
-                  className={`adm-filter-pill${inquiryFilter === 'all' ? ' is-active' : ''}`}
-                  onClick={() => setInquiryFilter('all')}
-                >
-                  All
-                </button>
-              </div>
-            )}
             {tab !== 'dashboard' && (
               <input
                 type="search"
@@ -526,12 +434,6 @@ export default function AdminApp({ onBackToStore }) {
               <div className="adm-stat-card">
                 <span className="adm-stat-label">Active Daily Deals</span>
                 <span className="adm-stat-value">{deals.length}</span>
-              </div>
-              <div className="adm-stat-card">
-                <span className="adm-stat-label">Web3Forms Mails</span>
-                <span className="adm-stat-value">
-                  {inquiries.filter((i) => (i.source || '').toLowerCase() === 'web3forms').length}
-                </span>
               </div>
               <div className="adm-stat-card">
                 <span className="adm-stat-label">Customers</span>
@@ -663,64 +565,6 @@ export default function AdminApp({ onBackToStore }) {
               </table>
             )}
           </div>
-        ) : tab === 'inquiries' ? (
-          <div className="adm-table-card">
-            {filteredInquiries.length === 0 ? (
-              <p className="adm-empty">
-                No {inquiryFilter === 'web3forms' ? 'Web3Forms ' : ''}inquiries
-                yet.
-              </p>
-            ) : (
-              <table className="adm-table">
-                <thead>
-                  <tr>
-                    <th>Sender</th>
-                    <th>Mobile</th>
-                    <th>Message</th>
-                    <th>Source</th>
-                    <th>Date</th>
-                    <th className="adm-col-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredInquiries.map((inq) => (
-                    <tr key={inq.id}>
-                      <td>
-                        <p className="adm-item-title">{inq.name}</p>
-                        <p className="adm-item-sub">{inq.email}</p>
-                      </td>
-                      <td>{inq.phone || '—'}</td>
-                      <td style={{ maxWidth: '22rem' }}>{inq.message}</td>
-                      <td>
-                        <span className="adm-pill">{inq.source || 'web3forms'}</span>
-                      </td>
-                      <td>
-                        {inq.created_at
-                          ? new Date(inq.created_at).toLocaleDateString()
-                          : '—'}
-                      </td>
-                      <td className="adm-col-actions">
-                        <button
-                          type="button"
-                          className="adm-btn-ghost"
-                          onClick={() => openReply(inq)}
-                        >
-                          Reply
-                        </button>
-                        <button
-                          type="button"
-                          className="adm-btn-danger"
-                          onClick={() => handleDeleteInquiry(inq)}
-                        >
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
         ) : tab === 'customers' ? (
           <div className="adm-table-card">
             {filteredCustomers.length === 0 ? (
@@ -827,82 +671,6 @@ export default function AdminApp({ onBackToStore }) {
           </div>
         )}
       </main>
-
-      {/* Reply to Inquiry Modal */}
-      {replyInquiry && (
-        <div
-          className="adm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Reply to ${replyInquiry.name}`}
-          onClick={() => setReplyInquiry(null)}
-        >
-          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="adm-modal-head">
-              <h2>Reply to {replyInquiry.name}</h2>
-              <button
-                type="button"
-                className="adm-modal-close"
-                aria-label="Close"
-                onClick={() => setReplyInquiry(null)}
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="adm-reply-meta">
-              <p>
-                <strong>Email:</strong> {replyInquiry.email}
-              </p>
-              {replyInquiry.phone && (
-                <p>
-                  <strong>Mobile:</strong> {replyInquiry.phone}
-                </p>
-              )}
-              <blockquote className="adm-reply-quote">
-                {replyInquiry.message}
-              </blockquote>
-            </div>
-
-            <label className="adm-field">
-              <span>Your Reply</span>
-              <textarea
-                rows={5}
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                placeholder="Write your reply..."
-              />
-            </label>
-
-            <div className="adm-modal-actions adm-reply-actions">
-              <button
-                type="button"
-                className="adm-btn-ghost"
-                onClick={() => setReplyInquiry(null)}
-              >
-                Close
-              </button>
-              {replyInquiry.phone && (
-                <a
-                  href={buildWhatsAppHref(replyInquiry, replyText)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="adm-btn-wa"
-                >
-                  Reply via WhatsApp ↗
-                </a>
-              )}
-              <a
-                href={buildMailtoHref(replyInquiry, replyText)}
-                className="adm-btn-primary"
-                style={{ textDecoration: 'none' }}
-              >
-                Reply via Email ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Add / Edit Modal */}
       {modalType && (
