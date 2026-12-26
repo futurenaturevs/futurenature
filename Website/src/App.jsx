@@ -12,13 +12,27 @@ import useScrollAnimations from './utils/useScrollAnimations.js';
 
 const AdminApp = lazy(() => import('./components/admin/AdminApp.jsx'));
 
+const PAGE_ROUTES = ['home', 'products', 'about', 'recipes', 'contact'];
+
+const getInitialPage = () => {
+  if (typeof window === 'undefined') return 'home';
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  return PAGE_ROUTES.includes(seg) ? seg : 'home';
+};
+
 const isAdminPath = () =>
   typeof window !== 'undefined' && /^\/admin\/?$/i.test(window.location.pathname);
 
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(isAdminPath);
-  const [splashDone, setSplashDone] = useState(false);
-  const [currentPage, setCurrentPage] = useState('home');
+  const [splashDone, setSplashDone] = useState(() => {
+    try {
+      return sessionStorage.getItem('fn_splash_seen') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [currentPage, setCurrentPage] = useState(getInitialPage);
   const [bagCount, setBagCount] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
   const [customer, setCustomer] = useState(getCustomerSession);
@@ -32,7 +46,10 @@ export default function App() {
 
   // Sync browser back/forward navigation
   useEffect(() => {
-    const onPopState = () => setIsAdminRoute(isAdminPath());
+    const onPopState = () => {
+      setIsAdminRoute(isAdminPath());
+      setCurrentPage(getInitialPage());
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -40,6 +57,11 @@ export default function App() {
   useScrollAnimations(isAdminRoute ? 'admin' : currentPage, isAdminRoute || splashDone);
 
   const handleSplashComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem('fn_splash_seen', '1');
+    } catch {
+      // ignore storage errors
+    }
     setSplashDone(true);
   }, []);
 
@@ -48,10 +70,11 @@ export default function App() {
   }, []);
 
   const handleNavigate = useCallback((page, hash) => {
-    if (isAdminPath()) {
-      window.history.pushState({}, '', '/');
-      setIsAdminRoute(false);
+    const targetPath = page === 'home' ? '/' : `/${page}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
     }
+    setIsAdminRoute(false);
     setCurrentPage(page);
     if (hash) {
       setTimeout(() => {

@@ -76,9 +76,21 @@ async function translateEnToTa(text) {
   }
 }
 
+const ADMIN_TAB_KEY = 'fn_admin_tab_v1';
+const ADMIN_TABS = ['dashboard', 'deals', 'products', 'customers'];
+
+function getInitialAdminTab() {
+  try {
+    const saved = sessionStorage.getItem(ADMIN_TAB_KEY);
+    return ADMIN_TABS.includes(saved) ? saved : 'dashboard';
+  } catch {
+    return 'dashboard';
+  }
+}
+
 export default function AdminApp({ onBackToStore }) {
   const [session, setSession] = useState(getStoredSession);
-  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products' | 'customers'
+  const [tab, setTab] = useState(getInitialAdminTab); // 'dashboard' | 'deals' | 'products' | 'customers'
   const [products, setProducts] = useState([]);
   const [deals, setDeals] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -146,6 +158,14 @@ export default function AdminApp({ onBackToStore }) {
     setNotice(msg);
     setTimeout(() => setNotice(''), 2600);
   };
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(ADMIN_TAB_KEY, tab);
+    } catch {
+      // ignore storage errors
+    }
+  }, [tab]);
 
   useEffect(() => {
     if (!session) return;
