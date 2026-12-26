@@ -436,43 +436,90 @@
 }
 
 .about-value-card {
-  background-color: #fbf6ee;
-  border: 1px solid rgba(59, 36, 18, 0.08);
-  border-radius: 1.45rem;
-  padding: 2.4rem 2.2rem;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #3b2412 0%, #24150a 100%);
+  border: 1px solid rgba(232, 154, 28, 0.3);
+  border-top: 3px solid #e89a1c;
+  border-radius: 1.35rem;
+  padding: 2.9rem 2.5rem 2.7rem;
+  box-shadow: 0 1.2rem 2.6rem rgba(36, 21, 10, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s ease;
 }
 
+.about-value-card::before {
+  content: '';
+  position: absolute;
+  top: -4.5rem;
+  right: -4.5rem;
+  width: 13rem;
+  height: 13rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 154, 28, 0.22) 0%,
+    rgba(232, 154, 28, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.about-value-card::after {
+  content: '';
+  position: absolute;
+  inset: 0.65rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(240, 180, 76, 0.14);
+  pointer-events: none;
+}
+
 .about-value-card:hover {
-  transform: translateY(-0.32rem);
-  border-color: rgba(200, 123, 18, 0.38);
-  box-shadow: 0 1.3rem 2.5rem rgba(59, 36, 18, 0.08);
+  transform: translateY(-0.4rem);
+  border-color: rgba(240, 180, 76, 0.62);
+  box-shadow: 0 1.7rem 3.2rem rgba(36, 21, 10, 0.26);
 }
 
 .about-value-num {
-  display: inline-block;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e89a1c 0%, #c0740e 100%);
+  color: #24150a;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.6rem;
-  font-weight: 500;
-  color: #c87b12;
-  margin-bottom: 0.9rem;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0.5rem 1.2rem rgba(232, 154, 28, 0.28);
+  margin-bottom: 0.35rem;
 }
 
 .about-value-title {
+  position: relative;
+  z-index: 1;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 500;
-  font-size: 2.25rem;
-  line-height: 1.1;
-  color: var(--text-primary);
-  margin-bottom: 0.7rem;
+  font-size: 2.35rem;
+  line-height: 1.08;
+  color: #fbf2e2;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(240, 180, 76, 0.24);
 }
 
 .about-value-text {
-  font-size: 1rem;
-  line-height: 1.62;
-  color: var(--text-secondary);
+  position: relative;
+  z-index: 1;
+  font-size: 1.02rem;
+  line-height: 1.68;
+  color: rgba(245, 235, 217, 0.8);
 }
 
 /* Responsive Portrait / Tablet / Mobile */
