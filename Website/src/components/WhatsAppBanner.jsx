@@ -1,7 +1,7 @@
 import '../styles/whatsapp-banner.css';
 
 const WHATSAPP_URL =
-  'https://wa.me/?text=Hi%20FutureNature!%20I%20would%20like%20to%20order%20fresh%20raw%20honey.';
+  'https://wa.me/917418187578?text=Hi%20FutureNature!%20I%20would%20like%20to%20order%20fresh%20raw%20honey.';
 
 export default function WhatsAppBanner() {
   return (
