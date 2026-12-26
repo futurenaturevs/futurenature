@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import { PRODUCT_CATEGORIES, SIZE_OPTIONS } from '../data/products.js';
-import { loadProducts } from '../data/adminStore.js';
+import { getCachedProducts, loadProducts } from '../data/adminStore.js';
 import '../styles/home.css';
 import '../styles/products-page.css';
 
@@ -17,8 +17,10 @@ export default function ProductsPage({
   onAddToBag,
   onNavigate,
 }) {
-  const [products, setProducts] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [products, setProducts] = useState(getCachedProducts);
+  const [loadingProducts, setLoadingProducts] = useState(
+    () => getCachedProducts().length === 0
+  );
   const [category, setCategory] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   const [sortOpen, setSortOpen] = useState(false);
@@ -36,7 +38,7 @@ export default function ProductsPage({
         if (!cancelled) setProducts(rows);
       })
       .catch(() => {
-        if (!cancelled) setProducts([]);
+        // Keep cached products if offline / waking up
       })
       .finally(() => {
         if (!cancelled) setLoadingProducts(false);

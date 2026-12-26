@@ -98,10 +98,26 @@ export function signOutAdmin() {
   localStorage.removeItem(SESSION_KEY);
 }
 
+/* ---------- Fast Local Cache (Stale-While-Revalidate) ---------- */
+const PRODUCTS_CACHE_KEY = 'fn_cache_products_v1';
+const DEALS_CACHE_KEY = 'fn_cache_deals_v1';
+
+export function getCachedProducts() {
+  const rows = readJson(PRODUCTS_CACHE_KEY, []);
+  return Array.isArray(rows) ? rows : [];
+}
+
+export function getCachedDeals() {
+  const rows = readJson(DEALS_CACHE_KEY, []);
+  return Array.isArray(rows) ? rows : [];
+}
+
 /* ---------- Products CRUD ---------- */
 export async function loadProducts() {
   const rows = await apiFetch('/api/products', { method: 'GET' });
-  return Array.isArray(rows) ? rows : [];
+  const list = Array.isArray(rows) ? rows : [];
+  writeJson(PRODUCTS_CACHE_KEY, list);
+  return list;
 }
 
 export async function saveProduct(product, isNew, token) {
@@ -139,7 +155,9 @@ export async function deleteProduct(id, token) {
 /* ---------- Daily Deals CRUD ---------- */
 export async function loadDeals() {
   const rows = await apiFetch('/api/deals', { method: 'GET' });
-  return Array.isArray(rows) ? rows : [];
+  const list = Array.isArray(rows) ? rows : [];
+  writeJson(DEALS_CACHE_KEY, list);
+  return list;
 }
 
 export async function saveDeal(deal, isNew, token) {

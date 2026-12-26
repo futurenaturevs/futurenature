@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadDeals } from '../data/adminStore.js';
+import { getCachedDeals, loadDeals } from '../data/adminStore.js';
 import '../styles/daily-deals.css';
 
 function getTimeLeftToday() {
@@ -14,8 +14,8 @@ function getTimeLeftToday() {
 }
 
 export default function DailyDeals({ onAddToBag }) {
-  const [deals, setDeals] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [deals, setDeals] = useState(getCachedDeals);
+  const [loading, setLoading] = useState(() => getCachedDeals().length === 0);
   const [timeLeft, setTimeLeft] = useState(getTimeLeftToday);
   const [addedIds, setAddedIds] = useState({});
 
@@ -26,7 +26,7 @@ export default function DailyDeals({ onAddToBag }) {
         if (!cancelled) setDeals(rows);
       })
       .catch(() => {
-        if (!cancelled) setDeals([]);
+        // Keep cached deals if offline / waking up
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

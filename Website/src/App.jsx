@@ -6,7 +6,11 @@ import AboutPage from './components/AboutPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import SplashScreen from './components/SplashScreen.jsx';
 import AuthModal from './components/AuthModal.jsx';
-import { getCustomerSession } from './data/adminStore.js';
+import {
+  getCustomerSession,
+  loadDeals,
+  loadProducts,
+} from './data/adminStore.js';
 import './styles/scroll-animations.css';
 import useScrollAnimations from './utils/useScrollAnimations.js';
 
@@ -42,6 +46,12 @@ export default function App() {
     const onOpenAuth = () => setAuthOpen(true);
     window.addEventListener('fn:open-auth', onOpenAuth);
     return () => window.removeEventListener('fn:open-auth', onOpenAuth);
+  }, []);
+
+  // Warm cache & wake Render API immediately on app load so Products load instantaneously
+  useEffect(() => {
+    loadProducts().catch(() => {});
+    loadDeals().catch(() => {});
   }, []);
 
   // Sync browser back/forward navigation
