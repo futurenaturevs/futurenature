@@ -106,12 +106,22 @@ function toDbProduct(p) {
     category: p.category || 'raw',
     tag: p.tag || '',
     title: p.title || '',
+    title_ta: p.titleTa || '',
     price: Number(p.price) || 0,
+    discount_price:
+      p.discountPrice !== '' && p.discountPrice != null
+        ? Number(p.discountPrice)
+        : null,
+    display_price:
+      p.displayPrice !== '' && p.displayPrice != null
+        ? Number(p.displayPrice)
+        : null,
     original_price: p.originalPrice ? Number(p.originalPrice) : null,
     badge: p.badge || null,
     origin: p.origin || '',
     notes: p.notes || '',
     description: p.description || '',
+    description_ta: p.descriptionTa || '',
     accent: p.accent || '#E89A1C',
     image: p.image || '',
     image_alt: p.imageAlt || p.title || '',
@@ -124,12 +134,18 @@ function fromDbProduct(row) {
     category: row.category || 'raw',
     tag: row.tag || '',
     title: row.title || '',
+    titleTa: row.title_ta || '',
     price: Number(row.price) || 0,
+    discountPrice:
+      row.discount_price != null ? Number(row.discount_price) : null,
+    displayPrice:
+      row.display_price != null ? Number(row.display_price) : null,
     originalPrice: row.original_price != null ? Number(row.original_price) : null,
     badge: row.badge || null,
     origin: row.origin || '',
     notes: row.notes || '',
     description: row.description || '',
+    descriptionTa: row.description_ta || '',
     accent: row.accent || '#E89A1C',
     image: row.image || '',
     imageAlt: row.image_alt || row.title || '',

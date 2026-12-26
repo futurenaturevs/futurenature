@@ -14,7 +14,6 @@ import {
   saveProduct,
   signOutAdmin,
 } from '../../data/adminStore.js';
-import { PRODUCT_CATEGORIES } from '../../data/products.js';
 import '../../styles/admin.css';
 
 const EMPTY_PRODUCT = {
@@ -22,12 +21,16 @@ const EMPTY_PRODUCT = {
   category: 'raw',
   tag: '',
   title: '',
+  titleTa: '',
   price: '',
+  discountPrice: '',
+  displayPrice: '',
   originalPrice: '',
   badge: '',
   origin: '',
   notes: '',
   description: '',
+  descriptionTa: '',
   accent: '#E89A1C',
   image: '',
   imageAlt: '',
@@ -187,10 +190,34 @@ export default function AdminApp({ onBackToStore }) {
     setFormData({
       ...EMPTY_PRODUCT,
       ...product,
+      titleTa: product.titleTa ?? '',
+      discountPrice: product.discountPrice ?? '',
+      displayPrice: product.displayPrice ?? '',
+      descriptionTa: product.descriptionTa ?? '',
       originalPrice: product.originalPrice ?? '',
       badge: product.badge ?? '',
     });
     setModalType('product');
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showNotice('Please select a valid image file.');
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      showNotice('Image must be under 1.5 MB (or paste an image URL).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormData((prev) => ({ ...prev, image: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const openAddDeal = () => {
@@ -210,13 +237,30 @@ export default function AdminApp({ onBackToStore }) {
     setSaving(true);
     try {
       if (modalType === 'product') {
+        const numPrice = Number(formData.price) || 0;
+        const numDiscount =
+          formData.discountPrice !== '' && formData.discountPrice != null
+            ? Number(formData.discountPrice)
+            : null;
+        const numDisplay =
+          formData.displayPrice !== '' && formData.displayPrice != null
+            ? Number(formData.displayPrice)
+            : numDiscount != null
+              ? Math.max(0, numPrice - numDiscount)
+              : numPrice;
         const record = {
           ...formData,
           id: isNewItem ? makeId('prod', formData.title) : formData.id,
-          price: Number(formData.price) || 0,
-          originalPrice: formData.originalPrice
-            ? Number(formData.originalPrice)
-            : null,
+          category: formData.category || 'raw',
+          tag: formData.tag || '',
+          title: formData.title.trim(),
+          titleTa: (formData.titleTa || '').trim(),
+          price: numPrice,
+          discountPrice: numDiscount,
+          displayPrice: numDisplay,
+          originalPrice: numPrice > numDisplay ? numPrice : null,
+          description: (formData.description || '').trim(),
+          descriptionTa: (formData.descriptionTa || '').trim(),
           badge: formData.badge?.trim() || null,
           imageAlt: formData.imageAlt || formData.title,
         };
@@ -428,199 +472,280 @@ export default function AdminApp({ onBackToStore }) {
                 className="adm-editor-card"
                 onSubmit={handleSave}
               >
-                <div className="adm-form-row">
-                  <label className="adm-field">
-                    <span>Title</span>
-                    <input
-                      required
-                      value={formData.title || ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, title: e.target.value })
-                      }
-                      placeholder="Wildflower Reserve"
-                    />
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Tag</span>
-                    <input
-                      required
-                      value={formData.tag || ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, tag: e.target.value })
-                      }
-                      placeholder="Raw Honey · 350g"
-                    />
-                  </label>
-                </div>
-
-                <div className="adm-form-row">
-                  <label className="adm-field">
-                    <span>Price ($)</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      required
-                      value={formData.price ?? ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, price: e.target.value })
-                      }
-                    />
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Original Price ($)</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={formData.originalPrice ?? ''}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          originalPrice: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                </div>
-
                 {modalType === 'product' ? (
+                  <>
+                    {/* 1. Image */}
+                    <div className="adm-field">
+                      <span>Image</span>
+                      <div className="adm-image-input-row">
+                        <label className="adm-upload-btn">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            hidden
+                          />
+                          Upload Image
+                        </label>
+                        <input
+                          value={formData.image || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, image: e.target.value })
+                          }
+                          placeholder="Or paste image URL (https://...)"
+                        />
+                      </div>
+                    </div>
+
+                    {/* 2 & 3. Product Name (English & Tamil) */}
+                    <div className="adm-form-row">
+                      <label className="adm-field">
+                        <span>Product name (English)</span>
+                        <input
+                          required
+                          value={formData.title || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, title: e.target.value })
+                          }
+                          placeholder="Wildflower Reserve"
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Product name (Tamil)</span>
+                        <input
+                          value={formData.titleTa || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, titleTa: e.target.value })
+                          }
+                          placeholder="காட்டுப்பூ தேன்"
+                        />
+                      </label>
+                    </div>
+
+                    {/* 4, 5 & 6. Price, Discount Price, Display Price */}
+                    <div className="adm-form-row adm-form-row-3">
+                      <label className="adm-field">
+                        <span>Price</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          value={formData.price ?? ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, price: e.target.value })
+                          }
+                          placeholder="500"
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Discount Price</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={formData.discountPrice ?? ''}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              discountPrice: e.target.value,
+                            })
+                          }
+                          placeholder="50"
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Display price</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          value={formData.displayPrice ?? ''}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              displayPrice: e.target.value,
+                            })
+                          }
+                          placeholder="450"
+                        />
+                      </label>
+                    </div>
+
+                    {/* 7. Description (English) */}
+                    <label className="adm-field">
+                      <span>Description (English)</span>
+                      <textarea
+                        rows={4}
+                        value={formData.description || ''}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            description: e.target.value,
+                          })
+                        }
+                        placeholder="Write product description in English..."
+                      />
+                    </label>
+
+                    {/* 8. Description (Tamil) */}
+                    <label className="adm-field">
+                      <span>Description (Tamil)</span>
+                      <textarea
+                        rows={4}
+                        value={formData.descriptionTa || ''}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            descriptionTa: e.target.value,
+                          })
+                        }
+                        placeholder="தமிழில் தயாரிப்பு விளக்கத்தை எழுதவும்..."
+                      />
+                    </label>
+                  </>
+                ) : (
                   <>
                     <div className="adm-form-row">
                       <label className="adm-field">
-                        <span>Category</span>
-                        <select
-                          value={formData.category || 'raw'}
+                        <span>Title</span>
+                        <input
+                          required
+                          value={formData.title || ''}
                           onChange={(e) =>
-                            setFormData({ ...formData, category: e.target.value })
+                            setFormData({ ...formData, title: e.target.value })
                           }
-                        >
-                          {PRODUCT_CATEGORIES.filter((c) => c.id !== 'all').map(
-                            (cat) => (
-                              <option key={cat.id} value={cat.id}>
-                                {cat.label}
-                              </option>
-                            )
-                          )}
-                        </select>
+                          placeholder="Wildflower Reserve"
+                        />
                       </label>
 
                       <label className="adm-field">
-                        <span>Badge (optional)</span>
+                        <span>Tag</span>
                         <input
-                          value={formData.badge || ''}
+                          required
+                          value={formData.tag || ''}
                           onChange={(e) =>
-                            setFormData({ ...formData, badge: e.target.value })
+                            setFormData({ ...formData, tag: e.target.value })
                           }
-                          placeholder="Bestseller"
+                          placeholder="Raw Honey · 350g"
                         />
                       </label>
                     </div>
 
                     <div className="adm-form-row">
                       <label className="adm-field">
-                        <span>Origin (optional)</span>
+                        <span>Price</span>
                         <input
-                          value={formData.origin || ''}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          value={formData.price ?? ''}
                           onChange={(e) =>
-                            setFormData({ ...formData, origin: e.target.value })
+                            setFormData({ ...formData, price: e.target.value })
                           }
-                          placeholder="Western Ghats, Tamil Nadu"
                         />
                       </label>
 
                       <label className="adm-field">
-                        <span>Tasting Notes (optional)</span>
+                        <span>Original Price</span>
                         <input
-                          value={formData.notes || ''}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={formData.originalPrice ?? ''}
                           onChange={(e) =>
-                            setFormData({ ...formData, notes: e.target.value })
+                            setFormData({
+                              ...formData,
+                              originalPrice: e.target.value,
+                            })
                           }
-                          placeholder="Warm citrus, wild meadow herbs"
                         />
                       </label>
                     </div>
+
+                    <div className="adm-form-row adm-form-row-3">
+                      <label className="adm-field">
+                        <span>Discount Label</span>
+                        <input
+                          required
+                          value={formData.discount || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, discount: e.target.value })
+                          }
+                          placeholder="-25%"
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Stock Left</span>
+                        <input
+                          type="number"
+                          min="0"
+                          required
+                          value={formData.stockLeft ?? 0}
+                          onChange={(e) =>
+                            setFormData({ ...formData, stockLeft: e.target.value })
+                          }
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Total Stock</span>
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          value={formData.stockTotal ?? 1}
+                          onChange={(e) =>
+                            setFormData({ ...formData, stockTotal: e.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="adm-form-row">
+                      <label className="adm-field">
+                        <span>Image URL</span>
+                        <input
+                          value={formData.image || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, image: e.target.value })
+                          }
+                          placeholder="https://..."
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Accent Color</span>
+                        <input
+                          type="color"
+                          className="adm-color-input"
+                          value={formData.accent || '#E89A1C'}
+                          onChange={(e) =>
+                            setFormData({ ...formData, accent: e.target.value })
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <label className="adm-field">
+                      <span>Description</span>
+                      <textarea
+                        rows={5}
+                        value={formData.description || ''}
+                        onChange={(e) =>
+                          setFormData({ ...formData, description: e.target.value })
+                        }
+                        placeholder="Write a rich description for shoppers..."
+                      />
+                    </label>
                   </>
-                ) : (
-                  <div className="adm-form-row adm-form-row-3">
-                    <label className="adm-field">
-                      <span>Discount Label</span>
-                      <input
-                        required
-                        value={formData.discount || ''}
-                        onChange={(e) =>
-                          setFormData({ ...formData, discount: e.target.value })
-                        }
-                        placeholder="-25%"
-                      />
-                    </label>
-
-                    <label className="adm-field">
-                      <span>Stock Left</span>
-                      <input
-                        type="number"
-                        min="0"
-                        required
-                        value={formData.stockLeft ?? 0}
-                        onChange={(e) =>
-                          setFormData({ ...formData, stockLeft: e.target.value })
-                        }
-                      />
-                    </label>
-
-                    <label className="adm-field">
-                      <span>Total Stock</span>
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        value={formData.stockTotal ?? 1}
-                        onChange={(e) =>
-                          setFormData({ ...formData, stockTotal: e.target.value })
-                        }
-                      />
-                    </label>
-                  </div>
                 )}
-
-                <div className="adm-form-row">
-                  <label className="adm-field">
-                    <span>Image URL</span>
-                    <input
-                      value={formData.image || ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, image: e.target.value })
-                      }
-                      placeholder="https://..."
-                    />
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Accent Color</span>
-                    <input
-                      type="color"
-                      className="adm-color-input"
-                      value={formData.accent || '#E89A1C'}
-                      onChange={(e) =>
-                        setFormData({ ...formData, accent: e.target.value })
-                      }
-                    />
-                  </label>
-                </div>
-
-                <label className="adm-field">
-                  <span>Description</span>
-                  <textarea
-                    rows={5}
-                    value={formData.description || ''}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    placeholder="Write a rich description for shoppers..."
-                  />
-                </label>
               </form>
 
               {/* Live Preview Card */}
@@ -647,22 +772,35 @@ export default function AdminApp({ onBackToStore }) {
                   </div>
                   <div className="adm-preview-body">
                     <p className="adm-preview-tag">
-                      {formData.tag || 'TAG · 350G'}
+                      {formData.tag || 'RAW HONEY'}
                     </p>
                     <h3 className="adm-preview-title">
-                      {formData.title || 'Product Title'}
+                      {formData.title || 'Product Name'}
                     </h3>
+                    {modalType === 'product' && formData.titleTa && (
+                      <p className="adm-preview-ta">{formData.titleTa}</p>
+                    )}
                     {formData.description && (
                       <p className="adm-preview-desc">{formData.description}</p>
                     )}
                     <div className="adm-preview-footer">
                       <span className="adm-preview-price">
-                        ${formData.price || '0'}
+                        ₹
+                        {modalType === 'product'
+                          ? formData.displayPrice || formData.price || '0'
+                          : formData.price || '0'}
                       </span>
-                      {formData.originalPrice && (
-                        <span className="adm-strike">
-                          ${formData.originalPrice}
-                        </span>
+                      {modalType === 'product' &&
+                      formData.price &&
+                      formData.displayPrice &&
+                      Number(formData.price) > Number(formData.displayPrice) ? (
+                        <span className="adm-strike">₹{formData.price}</span>
+                      ) : (
+                        formData.originalPrice && (
+                          <span className="adm-strike">
+                            ₹{formData.originalPrice}
+                          </span>
+                        )
                       )}
                     </div>
                   </div>
@@ -929,7 +1067,9 @@ export default function AdminApp({ onBackToStore }) {
                           )}
                           <div>
                             <p className="adm-item-title">{p.title}</p>
-                            <p className="adm-item-sub">{p.tag}</p>
+                            <p className="adm-item-sub">
+                              {p.titleTa || p.tag || '—'}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -937,9 +1077,9 @@ export default function AdminApp({ onBackToStore }) {
                         <span className="adm-pill">{p.category}</span>
                       </td>
                       <td>
-                        <strong>${p.price}</strong>{' '}
-                        {p.originalPrice && (
-                          <span className="adm-strike">${p.originalPrice}</span>
+                        <strong>₹{p.displayPrice ?? p.price}</strong>{' '}
+                        {p.price > (p.displayPrice ?? p.price) && (
+                          <span className="adm-strike">₹{p.price}</span>
                         )}
                       </td>
                       <td>{p.badge || '—'}</td>
