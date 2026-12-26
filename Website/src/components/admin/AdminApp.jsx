@@ -78,6 +78,10 @@ export default function AdminApp({ onBackToStore }) {
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
 
+  // Reply modal state
+  const [replyInquiry, setReplyInquiry] = useState(null);
+  const [replyText, setReplyText] = useState('');
+
   const showNotice = (msg) => {
     setNotice(msg);
     setTimeout(() => setNotice(''), 2600);
@@ -298,6 +302,26 @@ export default function AdminApp({ onBackToStore }) {
     } catch (err) {
       showNotice(err.message || 'Delete failed.');
     }
+  };
+
+  const openReply = (inq) => {
+    setReplyInquiry(inq);
+    setReplyText(
+      `Hi ${inq.name || 'there'},\n\nThank you for contacting FutureNature! `
+    );
+  };
+
+  const buildMailtoHref = (inq, body) => {
+    const subject = encodeURIComponent('Re: Your Inquiry — FutureNature');
+    const encodedBody = encodeURIComponent(body || '');
+    return `mailto:${inq.email}?subject=${subject}&body=${encodedBody}`;
+  };
+
+  const buildWhatsAppHref = (inq, body) => {
+    const digits = String(inq.phone || '').replace(/\D/g, '');
+    if (!digits) return '';
+    const fullNumber = digits.length === 10 ? `91${digits}` : digits;
+    return `https://wa.me/${fullNumber}?text=${encodeURIComponent(body || '')}`;
   };
 
   const handleDeleteCustomer = async (cust) => {
@@ -678,6 +702,13 @@ export default function AdminApp({ onBackToStore }) {
                       <td className="adm-col-actions">
                         <button
                           type="button"
+                          className="adm-btn-ghost"
+                          onClick={() => openReply(inq)}
+                        >
+                          Reply
+                        </button>
+                        <button
+                          type="button"
                           className="adm-btn-danger"
                           onClick={() => handleDeleteInquiry(inq)}
                         >
@@ -796,6 +827,82 @@ export default function AdminApp({ onBackToStore }) {
           </div>
         )}
       </main>
+
+      {/* Reply to Inquiry Modal */}
+      {replyInquiry && (
+        <div
+          className="adm-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Reply to ${replyInquiry.name}`}
+          onClick={() => setReplyInquiry(null)}
+        >
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h2>Reply to {replyInquiry.name}</h2>
+              <button
+                type="button"
+                className="adm-modal-close"
+                aria-label="Close"
+                onClick={() => setReplyInquiry(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="adm-reply-meta">
+              <p>
+                <strong>Email:</strong> {replyInquiry.email}
+              </p>
+              {replyInquiry.phone && (
+                <p>
+                  <strong>Mobile:</strong> {replyInquiry.phone}
+                </p>
+              )}
+              <blockquote className="adm-reply-quote">
+                {replyInquiry.message}
+              </blockquote>
+            </div>
+
+            <label className="adm-field">
+              <span>Your Reply</span>
+              <textarea
+                rows={5}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder="Write your reply..."
+              />
+            </label>
+
+            <div className="adm-modal-actions adm-reply-actions">
+              <button
+                type="button"
+                className="adm-btn-ghost"
+                onClick={() => setReplyInquiry(null)}
+              >
+                Close
+              </button>
+              {replyInquiry.phone && (
+                <a
+                  href={buildWhatsAppHref(replyInquiry, replyText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="adm-btn-wa"
+                >
+                  Reply via WhatsApp ↗
+                </a>
+              )}
+              <a
+                href={buildMailtoHref(replyInquiry, replyText)}
+                className="adm-btn-primary"
+                style={{ textDecoration: 'none' }}
+              >
+                Reply via Email ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Modal */}
       {modalType && (
