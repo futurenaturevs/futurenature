@@ -15,45 +15,6 @@ const TOPICS = [
   'Other',
 ];
 
-const QUICK_HIGHLIGHTS = [
-  {
-    id: 'wa',
-    label: 'Call & WhatsApp',
-    value: '+91 74181 87578',
-    href: WHATSAPP_URL,
-    external: true,
-    icon: (
-      <svg viewBox="0 0 32 32" fill="currentColor">
-        <path d="M16.04 3C9.04 3 3.36 8.67 3.36 15.65c0 2.23.58 4.41 1.69 6.33L3 29l7.24-1.9a12.66 12.66 0 0 0 5.8 1.4h.01c7 0 12.68-5.67 12.68-12.65C28.73 8.67 23.04 3 16.04 3zm0 23.16h-.01a10.48 10.48 0 0 1-5.34-1.46l-.38-.23-4.3 1.13 1.15-4.18-.25-.4a10.43 10.43 0 0 1-1.6-5.57c0-5.79 4.72-10.5 10.53-10.5 2.81 0 5.45 1.09 7.44 3.08a10.43 10.43 0 0 1 3.08 7.42c0 5.79-4.72 10.5-10.32 10.71z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'email',
-    label: 'Email Us',
-    value: 'futurenatureofficial@gmail.com',
-    href: 'mailto:futurenatureofficial@gmail.com',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="2" />
-        <path d="m22 6-10 7L2 6" />
-      </svg>
-    ),
-  },
-  {
-    id: 'location',
-    label: 'Visit Us',
-    value: 'Tiruchengode, Namakkal',
-    href: '#contact-grid',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
-        <circle cx="12" cy="10" r="3" />
-      </svg>
-    ),
-  },
-];
-
 const CONTACT_INFO = [
   {
     id: 'location',
@@ -153,27 +114,6 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
             Write to us directly — we reply personally from the foothills of the
             Western Ghats.
           </p>
-
-          {/* 3-Pill Quick Contact Strip */}
-          <div className="contact-pills" aria-label="Quick contact options">
-            {QUICK_HIGHLIGHTS.map((pill) => (
-              <a
-                key={pill.id}
-                href={pill.href}
-                target={pill.external ? '_blank' : undefined}
-                rel={pill.external ? 'noopener noreferrer' : undefined}
-                className="contact-pill"
-              >
-                <span className="contact-pill-icon" aria-hidden="true">
-                  {pill.icon}
-                </span>
-                <span className="contact-pill-copy">
-                  <span className="contact-pill-label">{pill.label}</span>
-                  <span className="contact-pill-value">{pill.value}</span>
-                </span>
-              </a>
-            ))}
-          </div>
         </section>
 
         {/* Two-Column Contact Grid */}
