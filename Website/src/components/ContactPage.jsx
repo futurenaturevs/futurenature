@@ -207,27 +207,18 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
 
                 <div className="contact-socials" aria-label="Social links">
                   <a
-                    href="#contact-grid"
+                    href="https://www.youtube.com/@FutureNatureOfficial"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="contact-social-btn"
-                    aria-label="Instagram"
+                    aria-label="YouTube"
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="5" />
-                      <circle cx="12" cy="12" r="4" />
-                      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.52 3.55 12 3.55 12 3.55s-7.52 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.86.51 9.38.51 9.38.51s7.52 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.24 3.6-6.24 3.6z" />
                     </svg>
                   </a>
                   <a
-                    href="#contact-grid"
-                    className="contact-social-btn"
-                    aria-label="Facebook"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                    </svg>
-                  </a>
-                  <a
-                    href={WHATSAPP_URL}
+                    href="https://wa.me/917418187578?text=Hi%20FutureNature!%20I%20would%20like%20to%20order%20fresh%20raw%20honey."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="contact-social-btn"
@@ -235,6 +226,32 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
                   >
                     <svg viewBox="0 0 32 32" fill="currentColor">
                       <path d="M16.04 3C9.04 3 3.36 8.67 3.36 15.65c0 2.23.58 4.41 1.69 6.33L3 29l7.24-1.9a12.66 12.66 0 0 0 5.8 1.4h.01c7 0 12.68-5.67 12.68-12.65C28.73 8.67 23.04 3 16.04 3zm0 23.16h-.01a10.48 10.48 0 0 1-5.34-1.46l-.38-.23-4.3 1.13 1.15-4.18-.25-.4a10.43 10.43 0 0 1-1.6-5.57c0-5.79 4.72-10.5 10.53-10.5 2.81 0 5.45 1.09 7.44 3.08a10.43 10.43 0 0 1 3.08 7.42c0 5.79-4.72 10.5-10.32 10.71z" />
+                    </svg>
+                  </a>
+                  <a
+                    href="https://www.instagram.com/futurenatureofficial/?hl=en"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact-social-btn"
+                    aria-label="Instagram"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
+                    </svg>
+                  </a>
+                  <a
+                    href="https://www.threads.com/@futurenatureofficial?xmt=AQG0FryfLSOnKk-M_xJWKPnTHgaVKMy2lAzLP36tiJUWUFU"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact-social-btn"
+                    aria-label="Threads"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M19 12c0-4.97-3.13-8-7-8-4.42 0-7.5 3.24-7.5 8s3.08 8 7.5 8c2.65 0 4.86-1.05 6.18-2.8" />
+                      <path d="M15.8 11.4c-.16-1.9-1.42-3.05-3.45-3.05-1.56 0-2.66.72-3.18 1.9" />
+                      <path d="M15.8 11.4c.1 1.65-.18 3.7-1.95 4.45-1.26.53-2.9.25-3.65-.68-.62-.76-.48-2.06.4-2.62 1-.63 2.8-.62 4.35.12 1.8.86 2.9 2.22 2.9 3.63" />
                     </svg>
                   </a>
                 </div>
@@ -339,7 +356,7 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
         <WhatsAppBanner />
       </main>
 
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </div>
   );
 }

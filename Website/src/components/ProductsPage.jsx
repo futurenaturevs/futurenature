@@ -383,7 +383,7 @@ export default function ProductsPage({
         </div>
       )}
 
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </div>
   );
 }

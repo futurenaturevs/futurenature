@@ -176,9 +176,28 @@
   margin-bottom: 1.15rem;
 }
 
-.fn-footer-contact {
+.fn-footer-contact-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.fn-footer-contact-link {
   font-size: 0.92rem;
-  color: rgba(245, 235, 217, 0.58);
+  color: rgba(245, 235, 217, 0.72);
+  text-decoration: none;
+  transition: color 0.22s ease;
+}
+
+.fn-footer-contact-link:hover {
+  color: #f0b44c;
+}
+
+.fn-footer-address {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: rgba(245, 235, 217, 0.56);
 }
 
 /* Bottom bar */

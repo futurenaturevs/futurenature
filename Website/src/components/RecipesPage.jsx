@@ -197,7 +197,7 @@ export default function RecipesPage({ bagCount = 0, onNavigate }) {
         </div>
       )}
 
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </div>
   );
 }

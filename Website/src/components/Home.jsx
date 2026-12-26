@@ -85,7 +85,7 @@ export default function Home({
       <WhatsAppBanner />
       <HarvestGallery />
       <ProcessSection />
-      <Footer />
+      <Footer onNavigate={onNavigate} />
       <BackToTop />
     </div>
   );

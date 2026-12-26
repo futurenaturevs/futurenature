@@ -92,7 +92,7 @@ export default function AboutPage({ bagCount = 0, onNavigate }) {
         <PurityCertCard />
       </main>
 
-      <Footer />
+      <Footer onNavigate={onNavigate} />
     </div>
   );
 }
