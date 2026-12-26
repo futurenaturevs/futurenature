@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import logo from '../../assets/logo.png';
 import AdminLogin from './AdminLogin.jsx';
 import {
+  checkApiHealth,
   deleteDeal,
   deleteProduct,
   getStoredSession,
@@ -60,6 +61,7 @@ export default function AdminApp({ onBackToStore }) {
   const [products, setProducts] = useState([]);
   const [deals, setDeals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [apiStatus, setApiStatus] = useState('checking'); // 'checking' | 'live' | 'offline'
   const [search, setSearch] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -95,6 +97,20 @@ export default function AdminApp({ onBackToStore }) {
       cancelled = true;
     };
   }, [session]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      const ok = await checkApiHealth();
+      if (!cancelled) setApiStatus(ok ? 'live' : 'offline');
+    };
+    check();
+    const timer = setInterval(check, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -279,8 +295,20 @@ export default function AdminApp({ onBackToStore }) {
 
         <div className="adm-sidebar-footer">
           <p className="adm-session-badge">
-            <span className="adm-dot is-live" />
-            Supabase API
+            <span
+              className={`adm-dot${
+                apiStatus === 'live'
+                  ? ' is-live'
+                  : apiStatus === 'offline'
+                    ? ' is-offline'
+                    : ''
+              }`}
+            />
+            {apiStatus === 'live'
+              ? 'Supabase Live'
+              : apiStatus === 'offline'
+                ? 'Supabase Offline'
+                : 'Checking...'}
           </p>
           <p className="adm-user-email">{session.email}</p>
           <button

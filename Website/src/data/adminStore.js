@@ -55,6 +55,18 @@ async function apiFetch(path, options = {}, token = '') {
   return text ? JSON.parse(text) : null;
 }
 
+/* ---------- Health ---------- */
+export async function checkApiHealth() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/health`, { method: 'GET' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.ok && data?.supabaseConfigured);
+  } catch {
+    return false;
+  }
+}
+
 /* ---------- Auth ---------- */
 export function getStoredSession() {
   return readJson(SESSION_KEY, null);

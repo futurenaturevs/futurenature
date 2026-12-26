@@ -289,7 +289,7 @@
 }
 
 .adm-sidebar-logo {
-  height: 3.4rem;
+  height: 4.5rem;
   width: auto;
   display: block;
   object-fit: contain;
@@ -380,6 +380,12 @@
 
 .adm-dot.is-live {
   background-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.adm-dot.is-offline {
+  background-color: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
 }
 
 .adm-user-email {
