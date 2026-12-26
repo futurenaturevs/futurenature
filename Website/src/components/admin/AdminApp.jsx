@@ -64,14 +64,13 @@ async function translateEnToTa(text) {
   const clean = String(text || '').trim();
   if (!clean) return '';
   try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ta`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ta&dt=t&q=${encodeURIComponent(clean)}`;
     const res = await fetch(url);
     if (!res.ok) return '';
     const data = await res.json();
-    const translated = data?.responseData?.translatedText || '';
-    // Guard against MyMemory error/quota messages echoed back
-    if (/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(translated)) return '';
-    return translated.trim();
+    const parts = Array.isArray(data?.[0]) ? data[0] : [];
+    const translated = parts.map((item) => item?.[0] || '').join('').trim();
+    return translated;
   } catch {
     return '';
   }
