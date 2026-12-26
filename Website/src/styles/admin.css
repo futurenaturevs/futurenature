@@ -938,6 +938,13 @@
   margin: -0.2rem 0 0.65rem;
 }
 
+.adm-auto-hint {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: #a96317;
+  margin-left: 0.2rem;
+}
+
 .adm-editor-preview-wrap {
   position: sticky;
   top: 6.8rem;

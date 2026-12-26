@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../../assets/logo.png';
 import AdminLogin from './AdminLogin.jsx';
 import {
@@ -60,6 +60,23 @@ function makeId(prefix, title) {
   return `${slug || prefix}-${Date.now().toString(36)}`;
 }
 
+async function translateEnToTa(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return '';
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|ta`;
+    const res = await fetch(url);
+    if (!res.ok) return '';
+    const data = await res.json();
+    const translated = data?.responseData?.translatedText || '';
+    // Guard against MyMemory error/quota messages echoed back
+    if (/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(translated)) return '';
+    return translated.trim();
+  } catch {
+    return '';
+  }
+}
+
 export default function AdminApp({ onBackToStore }) {
   const [session, setSession] = useState(getStoredSession);
   const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'deals' | 'products' | 'customers'
@@ -76,6 +93,55 @@ export default function AdminApp({ onBackToStore }) {
   const [isNewItem, setIsNewItem] = useState(true);
   const [formData, setFormData] = useState({});
   const [saving, setSaving] = useState(false);
+  const [translatingTitle, setTranslatingTitle] = useState(false);
+  const [translatingDesc, setTranslatingDesc] = useState(false);
+  const titleTaManualRef = useRef(false);
+  const descTaManualRef = useRef(false);
+  const titleTimerRef = useRef(null);
+  const descTimerRef = useRef(null);
+
+  const scheduleTitleTranslate = (englishText) => {
+    if (titleTimerRef.current) clearTimeout(titleTimerRef.current);
+    if (titleTaManualRef.current) return;
+    if (!englishText.trim()) {
+      setTranslatingTitle(false);
+      setFormData((prev) => ({ ...prev, titleTa: '' }));
+      return;
+    }
+    setTranslatingTitle(true);
+    titleTimerRef.current = setTimeout(async () => {
+      const ta = await translateEnToTa(englishText);
+      if (ta && !titleTaManualRef.current) {
+        setFormData((prev) => ({ ...prev, titleTa: ta }));
+      }
+      setTranslatingTitle(false);
+    }, 550);
+  };
+
+  const scheduleDescTranslate = (englishText) => {
+    if (descTimerRef.current) clearTimeout(descTimerRef.current);
+    if (descTaManualRef.current) return;
+    if (!englishText.trim()) {
+      setTranslatingDesc(false);
+      setFormData((prev) => ({ ...prev, descriptionTa: '' }));
+      return;
+    }
+    setTranslatingDesc(true);
+    descTimerRef.current = setTimeout(async () => {
+      const ta = await translateEnToTa(englishText);
+      if (ta && !descTaManualRef.current) {
+        setFormData((prev) => ({ ...prev, descriptionTa: ta }));
+      }
+      setTranslatingDesc(false);
+    }, 650);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (titleTimerRef.current) clearTimeout(titleTimerRef.current);
+      if (descTimerRef.current) clearTimeout(descTimerRef.current);
+    };
+  }, []);
 
   const showNotice = (msg) => {
     setNotice(msg);
@@ -180,12 +246,16 @@ export default function AdminApp({ onBackToStore }) {
   };
 
   const openAddProduct = () => {
+    titleTaManualRef.current = false;
+    descTaManualRef.current = false;
     setIsNewItem(true);
     setFormData({ ...EMPTY_PRODUCT });
     setModalType('product');
   };
 
   const openEditProduct = (product) => {
+    titleTaManualRef.current = Boolean(product.titleTa);
+    descTaManualRef.current = Boolean(product.descriptionTa);
     setIsNewItem(false);
     setFormData({
       ...EMPTY_PRODUCT,
@@ -500,20 +570,29 @@ export default function AdminApp({ onBackToStore }) {
                         <input
                           required
                           value={formData.title || ''}
-                          onChange={(e) =>
-                            setFormData({ ...formData, title: e.target.value })
-                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setFormData((prev) => ({ ...prev, title: val }));
+                            scheduleTitleTranslate(val);
+                          }}
                           placeholder="Wildflower Reserve"
                         />
                       </label>
 
                       <label className="adm-field">
-                        <span>Product name (Tamil)</span>
+                        <span>
+                          Product name (Tamil){' '}
+                          <small className="adm-auto-hint">
+                            {translatingTitle ? '· Translating...' : '· Auto'}
+                          </small>
+                        </span>
                         <input
                           value={formData.titleTa || ''}
-                          onChange={(e) =>
-                            setFormData({ ...formData, titleTa: e.target.value })
-                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            titleTaManualRef.current = Boolean(val.trim());
+                            setFormData((prev) => ({ ...prev, titleTa: val }));
+                          }}
                           placeholder="காட்டுப்பூ தேன்"
                         />
                       </label>
@@ -578,28 +657,34 @@ export default function AdminApp({ onBackToStore }) {
                       <textarea
                         rows={4}
                         value={formData.description || ''}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            description: e.target.value,
-                          })
-                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({ ...prev, description: val }));
+                          scheduleDescTranslate(val);
+                        }}
                         placeholder="Write product description in English..."
                       />
                     </label>
 
                     {/* 8. Description (Tamil) */}
                     <label className="adm-field">
-                      <span>Description (Tamil)</span>
+                      <span>
+                        Description (Tamil){' '}
+                        <small className="adm-auto-hint">
+                          {translatingDesc ? '· Translating...' : '· Auto'}
+                        </small>
+                      </span>
                       <textarea
                         rows={4}
                         value={formData.descriptionTa || ''}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            descriptionTa: e.target.value,
-                          })
-                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          descTaManualRef.current = Boolean(val.trim());
+                          setFormData((prev) => ({
+                            ...prev,
+                            descriptionTa: val,
+                          }));
+                        }}
                         placeholder="தமிழில் தயாரிப்பு விளக்கத்தை எழுதவும்..."
                       />
                     </label>
