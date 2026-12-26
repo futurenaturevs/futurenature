@@ -6,12 +6,25 @@ import AboutPage from './components/AboutPage.jsx';
 import ContactPage from './components/ContactPage.jsx';
 import SplashScreen from './components/SplashScreen.jsx';
 import AuthModal from './components/AuthModal.jsx';
+import CartDrawer from './components/CartDrawer.jsx';
 import {
   getCustomerSession,
   loadDeals,
   loadProducts,
 } from './data/adminStore.js';
 import './styles/scroll-animations.css';
+
+const CART_STORAGE_KEY = 'fn_cart_v1';
+
+function loadStoredCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 import useScrollAnimations from './utils/useScrollAnimations.js';
 
 const AdminApp = lazy(() => import('./components/admin/AdminApp.jsx'));
@@ -37,15 +50,31 @@ export default function App() {
     }
   });
   const [currentPage, setCurrentPage] = useState(getInitialPage);
-  const [bagCount, setBagCount] = useState(0);
+  const [cartItems, setCartItems] = useState(loadStoredCart);
+  const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [customer, setCustomer] = useState(getCustomerSession);
 
-  // Open customer login/signup modal from any Navbar Profile button
+  const bagCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [cartItems]);
+
+  // Open customer login/signup modal or cart drawer from any Navbar
   useEffect(() => {
     const onOpenAuth = () => setAuthOpen(true);
+    const onOpenCart = () => setCartOpen(true);
     window.addEventListener('fn:open-auth', onOpenAuth);
-    return () => window.removeEventListener('fn:open-auth', onOpenAuth);
+    window.addEventListener('fn:open-cart', onOpenCart);
+    return () => {
+      window.removeEventListener('fn:open-auth', onOpenAuth);
+      window.removeEventListener('fn:open-cart', onOpenCart);
+    };
   }, []);
 
   // Warm cache & wake Render API immediately on app load so Products load instantaneously
@@ -75,8 +104,61 @@ export default function App() {
     setSplashDone(true);
   }, []);
 
-  const handleAddToBag = useCallback((amount = 1) => {
-    setBagCount((count) => count + amount);
+  const handleAddToCart = useCallback((product, amount = 1, size = '') => {
+    if (!product || typeof product === 'number') return;
+    const key = size ? `${product.id}__${size}` : String(product.id);
+    const price =
+      product.displayPrice != null && product.displayPrice !== ''
+        ? Number(product.displayPrice)
+        : Number(product.price) || 0;
+    const basePrice = Number(product.price) || 0;
+    const originalPrice =
+      basePrice > price
+        ? basePrice
+        : product.originalPrice && Number(product.originalPrice) > price
+          ? Number(product.originalPrice)
+          : null;
+
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.key === key);
+      if (existing) {
+        return prev.map((item) =>
+          item.key === key ? { ...item, qty: item.qty + amount } : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          key,
+          id: product.id,
+          title: product.title || 'Honey',
+          titleTa: product.titleTa || '',
+          price,
+          originalPrice,
+          image: product.image || '',
+          size,
+          qty: amount,
+        },
+      ];
+    });
+  }, []);
+
+  const handleUpdateCartQty = useCallback((key, nextQty) => {
+    if (nextQty <= 0) {
+      setCartItems((prev) => prev.filter((item) => item.key !== key));
+      return;
+    }
+    setCartItems((prev) =>
+      prev.map((item) => (item.key === key ? { ...item, qty: nextQty } : item))
+    );
+  }, []);
+
+  const handleRemoveFromCart = useCallback((key) => {
+    setCartItems((prev) => prev.filter((item) => item.key !== key));
+  }, []);
+
+  const handleClearCart = useCallback(() => {
+    setCartItems([]);
   }, []);
 
   const handleNavigate = useCallback((page, hash) => {
@@ -134,7 +216,9 @@ export default function App() {
         return (
           <ProductsPage
             bagCount={bagCount}
-            onAddToBag={handleAddToBag}
+            cartItems={cartItems}
+            onAddToBag={handleAddToCart}
+            onUpdateCartQty={handleUpdateCartQty}
             onNavigate={handleNavigate}
           />
         );
@@ -153,7 +237,9 @@ export default function App() {
           <Home
             splashDone={splashDone}
             bagCount={bagCount}
-            onAddToBag={handleAddToBag}
+            cartItems={cartItems}
+            onAddToBag={handleAddToCart}
+            onUpdateCartQty={handleUpdateCartQty}
             onNavigate={handleNavigate}
           />
         );
@@ -164,6 +250,14 @@ export default function App() {
     <>
       {renderPage()}
       {!splashDone && <SplashScreen onComplete={handleSplashComplete} />}
+      <CartDrawer
+        open={cartOpen}
+        items={cartItems}
+        onClose={() => setCartOpen(false)}
+        onUpdateQty={handleUpdateCartQty}
+        onRemove={handleRemoveFromCart}
+        onClear={handleClearCart}
+      />
       <AuthModal
         open={authOpen}
         customer={customer}

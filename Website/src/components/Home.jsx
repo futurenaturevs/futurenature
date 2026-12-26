@@ -13,14 +13,19 @@ import '../styles/home.css';
 export default function Home({
   splashDone = true,
   bagCount = 0,
+  cartItems = [],
   onAddToBag,
+  onUpdateCartQty,
   onNavigate,
 }) {
   const [titleLoaded, setTitleLoaded] = useState(false);
 
-  const handleAddToBag = useCallback(() => {
-    if (onAddToBag) onAddToBag(1);
-  }, [onAddToBag]);
+  const handleAddToBag = useCallback(
+    (deal, qty = 1) => {
+      if (onAddToBag) onAddToBag(deal, qty);
+    },
+    [onAddToBag]
+  );
 
   const scrollToDeals = useCallback(() => {
     const el = document.getElementById('daily-deals');
@@ -81,7 +86,11 @@ export default function Home({
       </section>
       </section>
 
-      <DailyDeals onAddToBag={handleAddToBag} />
+      <DailyDeals
+        cartItems={cartItems}
+        onAddToBag={handleAddToBag}
+        onUpdateCartQty={onUpdateCartQty}
+      />
       <WhatsAppBanner />
       <HarvestGallery />
       <ProcessSection />

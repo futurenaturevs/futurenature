@@ -10,6 +10,7 @@ const EXCLUDED_SELECTOR = [
   '.adm-shell',
   '.adm-login-page',
   '.auth-modal-backdrop',
+  '.cart-drawer-backdrop',
 ].join(', ');
 
 const HEADING_SELECTOR = [

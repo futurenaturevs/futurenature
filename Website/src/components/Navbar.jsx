@@ -42,6 +42,7 @@ export default function Navbar({
             type="button"
             className="meli-icon-btn"
             aria-label="Shopping cart"
+            onClick={() => window.dispatchEvent(new CustomEvent('fn:open-cart'))}
           >
             <svg
               viewBox="0 0 24 24"

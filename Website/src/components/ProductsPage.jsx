@@ -14,7 +14,9 @@ const SORT_OPTIONS = [
 
 export default function ProductsPage({
   bagCount = 0,
+  cartItems = [],
   onAddToBag,
+  onUpdateCartQty,
   onNavigate,
 }) {
   const [products, setProducts] = useState(getCachedProducts);
@@ -25,7 +27,6 @@ export default function ProductsPage({
   const [sortBy, setSortBy] = useState('featured');
   const [sortOpen, setSortOpen] = useState(false);
   const sortRef = useRef(null);
-  const [addedIds, setAddedIds] = useState({});
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sizeIndex, setSizeIndex] = useState(1); // 350g default
   const [qty, setQty] = useState(1);
@@ -92,12 +93,13 @@ export default function ProductsPage({
     return list;
   }, [products, category, sortBy]);
 
-  const handleAdd = (product, amount = 1) => {
-    if (onAddToBag) onAddToBag(amount);
-    setAddedIds((prev) => ({ ...prev, [product.id]: true }));
-    setTimeout(() => {
-      setAddedIds((prev) => ({ ...prev, [product.id]: false }));
-    }, 1300);
+  const getQtyInCart = (productId) => {
+    const found = cartItems.find((item) => item.key === String(productId));
+    return found ? found.qty : 0;
+  };
+
+  const handleAdd = (product, amount = 1, size = '') => {
+    if (onAddToBag) onAddToBag(product, amount, size);
   };
 
   const openProductView = (product) => {
@@ -251,7 +253,7 @@ export default function ProductsPage({
               No products available right now.
             </p>
           ) : filteredProducts.map((product, index) => {
-            const isAdded = Boolean(addedIds[product.id]);
+            const qtyInCart = getQtyInCart(product.id);
             const displayPrice = getDisplayPrice(product);
             const originalPrice = getOriginalPrice(product);
             return (
@@ -296,16 +298,46 @@ export default function ProductsPage({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      className={`prod-cta${isAdded ? ' is-added' : ''}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleAdd(product, 1);
-                      }}
-                    >
-                      {isAdded ? 'Added ✓' : 'Add to bag'}
-                    </button>
+                    {qtyInCart > 0 ? (
+                      <div
+                        className="card-qty-stepper"
+                        aria-label={`Quantity for ${product.title}`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateCartQty?.(String(product.id), qtyInCart - 1);
+                          }}
+                        >
+                          −
+                        </button>
+                        <span>{qtyInCart}</span>
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateCartQty?.(String(product.id), qtyInCart + 1);
+                          }}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="prod-cta"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAdd(product, 1);
+                        }}
+                      >
+                        Add to Cart
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -427,11 +459,24 @@ export default function ProductsPage({
                   type="button"
                   className="prod-modal-add"
                   onClick={() => {
-                    handleAdd(selectedProduct, qty);
+                    handleAdd(
+                      {
+                        ...selectedProduct,
+                        displayPrice: modalPrice,
+                        price: getOriginalPrice(selectedProduct)
+                          ? Math.round(
+                              getOriginalPrice(selectedProduct) *
+                                SIZE_OPTIONS[sizeIndex].multiplier
+                            )
+                          : modalPrice,
+                      },
+                      qty,
+                      SIZE_OPTIONS[sizeIndex].label
+                    );
                     setSelectedProduct(null);
                   }}
                 >
-                  Add to bag — ₹{modalPrice * qty}
+                  Add to Cart — ₹{modalPrice * qty}
                 </button>
               </div>
             </div>

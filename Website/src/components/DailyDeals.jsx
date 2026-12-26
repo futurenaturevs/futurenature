@@ -13,11 +13,14 @@ function getTimeLeftToday() {
   return { hours, minutes, seconds };
 }
 
-export default function DailyDeals({ onAddToBag }) {
+export default function DailyDeals({
+  cartItems = [],
+  onAddToBag,
+  onUpdateCartQty,
+}) {
   const [deals, setDeals] = useState(getCachedDeals);
   const [loading, setLoading] = useState(() => getCachedDeals().length === 0);
   const [timeLeft, setTimeLeft] = useState(getTimeLeftToday);
-  const [addedIds, setAddedIds] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -43,12 +46,13 @@ export default function DailyDeals({ onAddToBag }) {
     return () => clearInterval(timer);
   }, []);
 
+  const getQtyInCart = (dealId) => {
+    const found = cartItems.find((item) => item.key === String(dealId));
+    return found ? found.qty : 0;
+  };
+
   const handleAdd = (deal) => {
-    if (onAddToBag) onAddToBag(deal);
-    setAddedIds((prev) => ({ ...prev, [deal.id]: true }));
-    setTimeout(() => {
-      setAddedIds((prev) => ({ ...prev, [deal.id]: false }));
-    }, 1400);
+    if (onAddToBag) onAddToBag(deal, 1);
   };
 
   return (
@@ -88,7 +92,7 @@ export default function DailyDeals({ onAddToBag }) {
               No daily deals available right now.
             </p>
           ) : deals.map((deal) => {
-            const isAdded = Boolean(addedIds[deal.id]);
+            const qtyInCart = getQtyInCart(deal.id);
             const stockPct = Math.max(
               10,
               Math.round((deal.stockLeft / deal.stockTotal) * 100)
@@ -127,19 +131,48 @@ export default function DailyDeals({ onAddToBag }) {
 
                   <div className="deal-footer">
                     <div className="deal-pricing">
-                      <span className="deal-price">${deal.price}</span>
-                      <span className="deal-original-price">
-                        ${deal.originalPrice}
-                      </span>
+                      <span className="deal-price">₹{deal.price}</span>
+                      {deal.originalPrice > deal.price && (
+                        <span className="deal-original-price">
+                          ₹{deal.originalPrice}
+                        </span>
+                      )}
                     </div>
 
-                    <button
-                      type="button"
-                      className={`deal-cta${isAdded ? ' is-added' : ''}`}
-                      onClick={() => handleAdd(deal)}
-                    >
-                      {isAdded ? 'Added' : 'Add to bag'}
-                    </button>
+                    {qtyInCart > 0 ? (
+                      <div
+                        className="card-qty-stepper"
+                        aria-label={`Quantity for ${deal.title}`}
+                      >
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          onClick={() =>
+                            onUpdateCartQty?.(String(deal.id), qtyInCart - 1)
+                          }
+                        >
+                          −
+                        </button>
+                        <span>{qtyInCart}</span>
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          onClick={() =>
+                            onUpdateCartQty?.(String(deal.id), qtyInCart + 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="deal-cta"
+                        onClick={() => handleAdd(deal)}
+                      >
+                        Add to Cart
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
