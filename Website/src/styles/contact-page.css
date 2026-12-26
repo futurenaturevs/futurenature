@@ -143,11 +143,11 @@
 
 .contact-grid {
   width: 100%;
-  max-width: 82rem;
+  max-width: 94rem;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 2.4rem;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 2.8rem;
   align-items: stretch;
 }
 
@@ -156,7 +156,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 1.5rem;
-  padding: 3.1rem 2.85rem 2.8rem;
+  padding: 3.6rem 3.4rem 3.2rem;
   background: linear-gradient(155deg, #3b2412 0%, #24150a 100%);
   border: 1px solid rgba(232, 154, 28, 0.32);
   border-top: 3px solid #e89a1c;
@@ -355,7 +355,7 @@ a.contact-info-value:hover {
   border: 1px solid rgba(90, 50, 20, 0.14);
   border-top: 3px solid #9a5b18;
   border-radius: 1.5rem;
-  padding: 3.1rem 2.95rem 2.85rem;
+  padding: 3.6rem 3.4rem 3.2rem;
   box-shadow: 0 1.2rem 2.6rem rgba(59, 36, 18, 0.09);
   display: flex;
   flex-direction: column;
@@ -373,10 +373,20 @@ a.contact-info-value:hover {
 .contact-form-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 500;
-  font-size: 2.85rem;
+  font-size: 3.2rem;
   line-height: 1.06;
   color: var(--text-primary);
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.9rem;
+}
+
+.contact-error {
+  padding: 0.78rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(185, 28, 28, 0.1);
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  color: #881b1b;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
 }
 
 .contact-form {

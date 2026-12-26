@@ -8,6 +8,8 @@ import '../styles/contact-page.css';
 const WHATSAPP_URL =
   'https://wa.me/917418187578?text=Hi%20FutureNature!%20I%20have%20a%20question%20about%20your%20raw%20honey.';
 
+const WEB3FORMS_ACCESS_KEY = '77ff89c5-eee3-4d1d-bf19-ba1587b06049';
+
 const CONTACT_INFO = [
   {
     id: 'location',
@@ -64,6 +66,8 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -74,7 +78,7 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (
       !form.name.trim() ||
@@ -84,8 +88,37 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
     ) {
       return;
     }
-    setSubmitted(true);
-    setForm({ name: '', email: '', phone: '', message: '' });
+
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `New Inquiry from ${form.name.trim()} — FutureNature`,
+          from_name: 'FutureNature Website',
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          message: form.message.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || 'Unable to send message right now.');
+      }
+      setSubmitted(true);
+      setForm({ name: '', email: '', phone: '', message: '' });
+    } catch (err) {
+      setError(err.message || 'Unable to send message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -222,6 +255,11 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
                 </div>
               ) : (
                 <form className="contact-form" onSubmit={handleSubmit}>
+                  {error && (
+                    <div className="contact-error" role="alert">
+                      {error}
+                    </div>
+                  )}
                   <div className="contact-form-row">
                     <label className="contact-field">
                       <span>Full Name</span>
@@ -272,8 +310,12 @@ export default function ContactPage({ bagCount = 0, onNavigate }) {
                     />
                   </label>
 
-                  <button type="submit" className="meli-cta contact-submit">
-                    Send Message →
+                  <button
+                    type="submit"
+                    className="meli-cta contact-submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? 'Sending...' : 'Send Message →'}
                   </button>
                 </form>
               )}
