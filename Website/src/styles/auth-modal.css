@@ -15,8 +15,10 @@
   position: relative;
   width: 100%;
   max-width: 36rem;
+  max-height: 92vh;
+  overflow-y: auto;
   border-radius: 1.75rem;
-  padding: 3.4rem 3.2rem 3.1rem;
+  padding: 2.6rem 3rem 2.5rem;
   background: linear-gradient(180deg, #f7ecda 0%, #edddc3 100%);
   border: 1px solid rgba(90, 50, 20, 0.16);
   border-top: 4px solid #e89a1c;
@@ -48,10 +50,25 @@
   background: rgba(90, 50, 20, 0.12);
 }
 
+.auth-header-row {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  text-align: left;
+  margin-bottom: 1.55rem;
+  padding-right: 2.5rem;
+}
+
+.auth-header-row .auth-header-text {
+  display: flex;
+  flex-direction: column;
+}
+
 .auth-modal-brand {
   display: flex;
   justify-content: center;
-  margin-bottom: 1.3rem;
+  flex-shrink: 0;
+  margin-bottom: 0;
 }
 
 .auth-modal-logo {
@@ -62,21 +79,21 @@
 
 .auth-eyebrow {
   display: block;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #a96317;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.22rem;
 }
 
 .auth-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 500;
-  font-size: 3.4rem;
-  line-height: 1.04;
+  font-size: 2.95rem;
+  line-height: 1.02;
   color: var(--text-primary);
-  margin-bottom: 1.55rem;
+  margin-bottom: 0;
 }
 
 .auth-subtitle {

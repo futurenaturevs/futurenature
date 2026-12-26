@@ -109,8 +109,20 @@ export default function AuthModal({
           ×
         </button>
 
-        <div className="auth-modal-brand">
-          <img src={logo} alt="FutureNature" className="auth-modal-logo" />
+        <div className="auth-header-row">
+          <div className="auth-modal-brand">
+            <img src={logo} alt="FutureNature" className="auth-modal-logo" />
+          </div>
+          {!customer && (
+            <div className="auth-header-text">
+              <span className="auth-eyebrow">
+                {mode === 'login' ? 'WELCOME BACK' : 'JOIN FUTURENATURE'}
+              </span>
+              <h2 className="auth-title">
+                {mode === 'login' ? 'Sign In' : 'Create Account'}
+              </h2>
+            </div>
+          )}
         </div>
 
         {customer ? (
@@ -131,13 +143,6 @@ export default function AuthModal({
           </div>
         ) : (
           <>
-            <span className="auth-eyebrow">
-              {mode === 'login' ? 'WELCOME BACK' : 'JOIN FUTURENATURE'}
-            </span>
-            <h2 className="auth-title">
-              {mode === 'login' ? 'Sign In' : 'Create Account'}
-            </h2>
-
             <div className="auth-tabs" role="tablist">
               <button
                 type="button"
@@ -146,7 +151,7 @@ export default function AuthModal({
                 className={`auth-tab${mode === 'login' ? ' is-active' : ''}`}
                 onClick={() => setMode('login')}
               >
-                Login
+                Sign In
               </button>
               <button
                 type="button"
