@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+Api/node_modules/
+Website/node_modules/
+
+# Production builds
+dist/
+dist-ssr/
+Website/dist/
+
+# Environment variables (keep .env.example)
+.env
+.env.local
+.env.*.local
+Api/.env
+Website/.env
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.local

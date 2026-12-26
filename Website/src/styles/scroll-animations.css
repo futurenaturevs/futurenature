@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Site-Wide Scroll Animations
+   Attribute-driven (no React DOM text mutation) so inline <em> tags and
+   React reconciliation stay completely intact.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Headings: editorial tracking/word-spacing merge + subtle scale/blur settle
+   -------------------------------------------------------------------------- */
+html [data-scroll-anim="heading"] {
+  opacity: 0;
+  animation: none;
+  letter-spacing: calc(var(--sa-ls-num, 0px) + 0.13em);
+  word-spacing: calc(var(--sa-ws-num, 0px) + 0.1em);
+  filter: blur(4px);
+  transform: scale(1.032) translate3d(0, 8px, 0);
+  transform-origin: left center;
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--sa-delay, 0ms),
+    letter-spacing 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--sa-delay, 0ms),
+    word-spacing 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--sa-delay, 0ms),
+    filter 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--sa-delay, 0ms),
+    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--sa-delay, 0ms);
+  will-change: opacity, letter-spacing, filter, transform;
+}
+
+/* Center-aligned headings scale from center so merge feels symmetrical */
+html .gallery-title[data-scroll-anim="heading"],
+html .process-title[data-scroll-anim="heading"],
+html .recipes-title[data-scroll-anim="heading"],
+html .about-values-header [data-scroll-anim="heading"] {
+  transform-origin: center center;
+}
+
+html [data-scroll-anim="heading"].is-inview {
+  opacity: 1;
+  letter-spacing: var(--sa-ls, normal);
+  word-spacing: var(--sa-ws, normal);
+  filter: blur(0);
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+/* Ensure inline italic emphasis inside headings never loses its crisp color */
+html [data-scroll-anim="heading"] em {
+  display: inline;
+}
+
+/* --------------------------------------------------------------------------
+   Text contents: distinct bottom-up editorial rise with sibling stagger
+   -------------------------------------------------------------------------- */
+html [data-scroll-anim="rise"] {
+  opacity: 0;
+  animation: none;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--sa-delay, 0ms),
+    transform 0.82s cubic-bezier(0.16, 1, 0.3, 1) var(--sa-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html [data-scroll-anim="rise"].is-inview {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Content blocks: smooth fade-in with subtle upward float & sibling stagger
+   -------------------------------------------------------------------------- */
+html [data-scroll-anim="content"] {
+  opacity: 0;
+  animation: none;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--sa-delay, 0ms),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--sa-delay, 0ms),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+  will-change: opacity, transform;
+}
+
+/* Horizontal rules expand gracefully from origin instead of floating */
+html .products-rule[data-scroll-anim="content"],
+html .recipes-rule[data-scroll-anim="content"] {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+html .recipes-rule[data-scroll-anim="content"] {
+  transform-origin: center center;
+}
+
+html [data-scroll-anim="content"].is-inview {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html .products-rule[data-scroll-anim="content"].is-inview,
+html .recipes-rule[data-scroll-anim="content"].is-inview {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   Preserve interactive hover states on cards, CTAs, and hex media
+   (without waiting for the entrance stagger delay on hover)
+   -------------------------------------------------------------------------- */
+html .deal-card[data-scroll-anim="content"].is-inview:hover,
+html .recipe-card[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.35rem, 0);
+  transition-delay: 0ms;
+}
+
+html .prod-card[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.38rem, 0);
+  transition-delay: 0ms;
+}
+
+html .process-card[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.28rem, 0);
+  transition-delay: 0ms;
+}
+
+html .about-value-card[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.32rem, 0);
+  transition-delay: 0ms;
+}
+
+html .meli-cta[data-scroll-anim="content"].is-inview:hover {
+  transform: translate3d(0, -0.15rem, 0);
+  transition-delay: 0ms;
+}
+
+html .meli-cta[data-scroll-anim="content"].is-inview:active {
+  transform: translate3d(0, -0.04rem, 0);
+  transition-delay: 0ms;
+}
+
+/* Slightly gentler merge on the huge Home hero display word */
+html .meli-title[data-scroll-anim="heading"] {
+  letter-spacing: calc(var(--sa-ls-num, 0px) + 0.09em);
+  word-spacing: var(--sa-ws, normal);
+  filter: blur(3px);
+  transform: scale(1.028) translate3d(0, 14px, 0);
+}
+
+html .meli-title[data-scroll-anim="heading"].is-inview {
+  letter-spacing: var(--sa-ls, -0.025em);
+  filter: blur(0);
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+/* Compact inline card titles get a snappier, lighter merge */
+html .deal-title[data-scroll-anim="heading"],
+html .prod-title[data-scroll-anim="heading"],
+html .recipe-title[data-scroll-anim="heading"],
+html .process-card-title[data-scroll-anim="heading"],
+html .about-value-title[data-scroll-anim="heading"],
+html .fn-footer-heading[data-scroll-anim="heading"] {
+  letter-spacing: calc(var(--sa-ls-num, 0px) + 0.09em);
+  word-spacing: calc(var(--sa-ws-num, 0px) + 0.06em);
+  filter: blur(2.5px);
+  transform: scale(1.02) translate3d(0, 6px, 0);
+}
+
+html .deal-title[data-scroll-anim="heading"].is-inview,
+html .prod-title[data-scroll-anim="heading"].is-inview,
+html .recipe-title[data-scroll-anim="heading"].is-inview,
+html .process-card-title[data-scroll-anim="heading"].is-inview,
+html .about-value-title[data-scroll-anim="heading"].is-inview,
+html .fn-footer-heading[data-scroll-anim="heading"].is-inview {
+  letter-spacing: var(--sa-ls, normal);
+  word-spacing: var(--sa-ws, normal);
+  filter: blur(0);
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Respect reduced motion preferences
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html [data-scroll-anim="heading"],
+  html [data-scroll-anim="rise"],
+  html [data-scroll-anim="content"] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    letter-spacing: var(--sa-ls, normal) !important;
+    word-spacing: var(--sa-ws, normal) !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

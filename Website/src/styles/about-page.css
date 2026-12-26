@@ -1,0 +1,563 @@
+.about-page {
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.about-main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Centered Editorial Hero */
+.about-hero {
+  width: 100%;
+  padding: 5.2rem clamp(1.5rem, 4vw, 5.2rem) 4.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.about-eyebrow {
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #a96317;
+  margin-bottom: 1.35rem;
+}
+
+.about-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 5.6rem;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.about-title em {
+  font-style: italic;
+  color: #b46514;
+}
+
+.about-v-divider {
+  display: block;
+  width: 1.5px;
+  height: 2.8rem;
+  background: linear-gradient(180deg, rgba(180, 101, 20, 0.25), #b46514, rgba(180, 101, 20, 0.25));
+  margin: 2rem auto 1.85rem;
+}
+
+.about-lead {
+  font-family: 'Poppins', sans-serif;
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 34rem;
+}
+
+/* The Keeper's Note Overlapping Container */
+.about-keeper-section {
+  width: 100%;
+  padding: 2rem clamp(1.5rem, 4vw, 5.2rem) 4rem;
+}
+
+.about-keeper-layout {
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  align-items: center;
+}
+
+.about-keeper-media {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 4 / 3.45;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background-color: #e9decb;
+  box-shadow: 0 1.4rem 3rem rgba(59, 36, 18, 0.14);
+}
+
+.about-keeper-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-keeper-media:hover .about-keeper-img {
+  transform: scale(1.035);
+}
+
+.about-keeper-card {
+  position: relative;
+  z-index: 2;
+  margin-left: -4.2rem;
+  background-color: #fbf6ee;
+  border-top: 3px solid #9a5b18;
+  border-left: 1px solid rgba(59, 36, 18, 0.07);
+  border-right: 1px solid rgba(59, 36, 18, 0.07);
+  border-bottom: 1px solid rgba(59, 36, 18, 0.07);
+  border-radius: 0.3rem 0.3rem 0.65rem 0.65rem;
+  padding: 3.1rem 3rem 2.75rem;
+  box-shadow: 0 1.4rem 3.2rem rgba(59, 36, 18, 0.1);
+}
+
+.about-keeper-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a96317;
+  margin-bottom: 0.65rem;
+}
+
+.about-keeper-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 3.15rem;
+  line-height: 1.04;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+.about-keeper-role {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.about-keeper-rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background-color: rgba(59, 36, 18, 0.1);
+  margin: 1.45rem 0 1.55rem;
+}
+
+.about-keeper-text {
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.about-keeper-dropcap::first-letter {
+  float: left;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 3.2rem;
+  line-height: 0.78;
+  font-weight: 500;
+  color: #9a5b18;
+  padding-right: 0.5rem;
+  padding-top: 0.18rem;
+}
+
+.about-keeper-sign {
+  margin-top: 1.35rem;
+  text-align: right;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: #9a5b18;
+}
+
+/* Government Certified Purity (FSSAI) Certificate Card */
+.about-cert-section {
+  width: 100%;
+  background-color: var(--bg-color);
+  padding: 2rem clamp(1.5rem, 4vw, 5.2rem) 5.5rem;
+}
+
+.cert-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 1.4rem;
+  padding: 2.8rem 3.4rem;
+  background: linear-gradient(135deg, #fffdf9 0%, #fbf5e9 100%);
+  border: 1px solid rgba(200, 123, 18, 0.28);
+  outline: 1px solid rgba(200, 123, 18, 0.18);
+  outline-offset: -0.65rem;
+  box-shadow: 0 1.2rem 2.8rem rgba(59, 36, 18, 0.08);
+  display: grid;
+  grid-template-columns: auto 1px minmax(0, 1.35fr) auto;
+  align-items: center;
+  gap: 2.8rem;
+  color: var(--text-primary);
+}
+
+.cert-corner {
+  position: absolute;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(232, 154, 28, 0.12) 0%,
+    rgba(232, 154, 28, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.cert-corner--tl {
+  top: -6rem;
+  left: -6rem;
+}
+
+.cert-corner--br {
+  bottom: -6rem;
+  right: -6rem;
+}
+
+/* Left Official FSSAI Brand */
+.cert-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0 0.6rem;
+}
+
+.cert-fssai-img {
+  width: 9.2rem;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.cert-verified-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 9999px;
+  background-color: rgba(24, 138, 66, 0.09);
+  border: 1px solid rgba(24, 138, 66, 0.22);
+  color: #166534;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cert-verified-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background-color: #16a34a;
+}
+
+.cert-divider {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    rgba(200, 123, 18, 0) 0%,
+    rgba(200, 123, 18, 0.35) 20%,
+    rgba(200, 123, 18, 0.35) 80%,
+    rgba(200, 123, 18, 0) 100%
+  );
+}
+
+/* Center Info */
+.cert-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.48rem;
+}
+
+.cert-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: #b46514;
+}
+
+.cert-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 2.35rem;
+  line-height: 1.08;
+  color: var(--text-primary);
+  margin-bottom: 0.55rem;
+}
+
+.cert-license {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.48rem 1.15rem;
+  border-radius: 9999px;
+  background-color: #f4ead8;
+  border: 1px solid rgba(180, 101, 20, 0.24);
+}
+
+.cert-license-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #9a5b18;
+}
+
+.cert-license-num {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right Check Badges */
+.cert-checks {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.cert-check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.58rem 1.15rem;
+  border-radius: 9999px;
+  background-color: #f8f0e2;
+  border: 1px solid rgba(59, 36, 18, 0.08);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.cert-check-item:hover {
+  transform: translateX(0.2rem);
+  border-color: rgba(200, 123, 18, 0.4);
+}
+
+.cert-check-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f5b324 0%, #c87b12 100%);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Stats Strip */
+.about-stats {
+  width: 100%;
+  padding: 3.4rem clamp(1.5rem, 4vw, 5.2rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  border-top: 1px solid rgba(59, 36, 18, 0.1);
+  border-bottom: 1px solid rgba(59, 36, 18, 0.1);
+  background-color: #fbf6ee;
+}
+
+.about-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+}
+
+.about-stat-value {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.about-stat-label {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b87314;
+}
+
+/* Values */
+.about-values {
+  width: 100%;
+  padding: 5.5rem clamp(1.5rem, 4vw, 5.2rem) 6rem;
+}
+
+.about-values-header {
+  text-align: center;
+  margin-bottom: 3.2rem;
+}
+
+.about-sub-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 3.9rem;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.about-values-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.2rem;
+}
+
+.about-value-card {
+  background-color: #fbf6ee;
+  border: 1px solid rgba(59, 36, 18, 0.08);
+  border-radius: 1.45rem;
+  padding: 2.4rem 2.2rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.about-value-card:hover {
+  transform: translateY(-0.32rem);
+  border-color: rgba(200, 123, 18, 0.38);
+  box-shadow: 0 1.3rem 2.5rem rgba(59, 36, 18, 0.08);
+}
+
+.about-value-num {
+  display: inline-block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 500;
+  color: #c87b12;
+  margin-bottom: 0.9rem;
+}
+
+.about-value-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 0.7rem;
+}
+
+.about-value-text {
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+
+/* Responsive Portrait / Tablet / Mobile */
+@media (max-aspect-ratio: 1099/1000) {
+  .about-hero {
+    padding: 3.8rem clamp(1.5rem, 5vw, 2.6rem) 3.2rem;
+  }
+
+  .about-title {
+    font-size: 4rem;
+  }
+
+  .about-keeper-section {
+    padding: 1.2rem clamp(1.5rem, 5vw, 2.6rem) 3rem;
+  }
+
+  .about-keeper-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .about-keeper-media {
+    border-radius: 0.9rem 0.9rem 0 0;
+  }
+
+  .about-keeper-card {
+    margin-left: 0;
+    border-radius: 0 0 0.9rem 0.9rem;
+    padding: 2.4rem 2rem;
+  }
+
+  .about-cert-section {
+    padding: 0 clamp(1.5rem, 5vw, 2.6rem) 4rem;
+  }
+
+  .cert-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 2.3rem 1.8rem;
+    gap: 1.6rem;
+  }
+
+  .cert-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(200, 123, 18, 0) 0%,
+      rgba(200, 123, 18, 0.35) 20%,
+      rgba(200, 123, 18, 0.35) 80%,
+      rgba(200, 123, 18, 0) 100%
+    );
+  }
+
+  .cert-body {
+    align-items: center;
+  }
+
+  .cert-checks {
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .about-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 2.8rem clamp(1.5rem, 5vw, 2.6rem);
+  }
+
+  .about-values {
+    padding: 4rem clamp(1.5rem, 5vw, 2.6rem) 4.5rem;
+  }
+
+  .about-values-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .cert-title {
+    font-size: 1.9rem;
+  }
+
+  .about-keeper-name {
+    font-size: 2.6rem;
+  }
+}

@@ -1,0 +1,279 @@
+.deals-section {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  padding: 6.5rem clamp(1.5rem, 4vw, 5.2rem) 7.5rem;
+  border-top: 1px solid rgba(59, 36, 18, 0.08);
+}
+
+.deals-inner {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Header */
+.deals-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  margin-bottom: 3.8rem;
+}
+
+.deals-eyebrow {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.65rem;
+}
+
+.deals-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 5.2rem;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.deals-countdown-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding-bottom: 0.45rem;
+}
+
+.deals-countdown-label {
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.deals-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.deals-time-box {
+  min-width: 2.9rem;
+  height: 2.7rem;
+  border-radius: 0.55rem;
+  background-color: #efe1c9;
+  border: 1px solid rgba(90, 50, 20, 0.16);
+  color: var(--text-primary);
+  font-size: 1.12rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.deals-time-sep {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Grid */
+.deals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.2rem;
+}
+
+/* Card */
+.deal-card {
+  background: linear-gradient(180deg, #f3e6d1 0%, #ead8bc 100%);
+  border: 1px solid rgba(90, 50, 20, 0.14);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.deal-card:hover {
+  transform: translateY(-0.35rem);
+  border-color: rgba(200, 123, 18, 0.38);
+  box-shadow: 0 1.2rem 2.4rem rgba(59, 36, 18, 0.12);
+}
+
+.deal-image-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: #f2e8d8;
+  overflow: hidden;
+}
+
+.deal-badge {
+  position: absolute;
+  top: 1.05rem;
+  left: 1.05rem;
+  z-index: 2;
+  padding: 0.38rem 0.85rem;
+  border-radius: 9999px;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.deal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deal-card:hover .deal-image {
+  transform: scale(1.045);
+}
+
+.deal-body {
+  padding: 1.65rem 1.55rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.deal-tag {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.45rem;
+}
+
+.deal-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 2.15rem;
+  line-height: 1.08;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+}
+
+/* Stock bar */
+.deal-stock {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: auto;
+  margin-bottom: 1.35rem;
+}
+
+.deal-stock-track {
+  flex: 1;
+  height: 0.28rem;
+  border-radius: 9999px;
+  background-color: rgba(59, 36, 18, 0.11);
+  overflow: hidden;
+}
+
+.deal-stock-fill {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+.deal-stock-text {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Footer row */
+.deal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.deal-pricing {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.deal-price {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.deal-original-price {
+  font-size: 1.02rem;
+  color: rgba(107, 86, 70, 0.72);
+  text-decoration: line-through;
+}
+
+.deal-cta {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.7rem 1.35rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.deal-cta:hover {
+  transform: translateY(-0.12rem);
+  box-shadow: 0 0.45rem 1rem rgba(90, 50, 20, 0.22);
+}
+
+.deal-cta.is-added {
+  background-color: #3b2412;
+}
+
+/* Tablet & Portrait */
+@media (max-aspect-ratio: 1099/1000) {
+  .deals-section {
+    padding: 4.5rem clamp(1.5rem, 5vw, 2.6rem) 6rem;
+  }
+
+  .deals-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.35rem;
+    margin-bottom: 2.6rem;
+  }
+
+  .deals-title {
+    font-size: 4rem;
+  }
+
+  .deals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .deals-grid {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+}
