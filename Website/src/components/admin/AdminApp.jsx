@@ -207,10 +207,6 @@ export default function AdminApp({ onBackToStore }) {
       showNotice('Please select a valid image file.');
       return;
     }
-    if (file.size > 1.5 * 1024 * 1024) {
-      showNotice('Image must be under 1.5 MB (or paste an image URL).');
-      return;
-    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
