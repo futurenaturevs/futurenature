@@ -376,6 +376,302 @@ export default function AdminApp({ onBackToStore }) {
           </div>
         )}
 
+        {/* Full-Screen Editor View (Products / Daily Deals) */}
+        {modalType ? (
+          <section className="adm-editor-page" aria-label="Editor">
+            <div className="adm-editor-topbar">
+              <div>
+                <button
+                  type="button"
+                  className="adm-editor-back"
+                  onClick={() => setModalType(null)}
+                >
+                  ← Back to {modalType === 'deal' ? 'Daily Deals' : 'Products'}
+                </button>
+                <p className="adm-eyebrow">
+                  {modalType === 'deal' ? 'DAILY DEALS MANAGER' : 'PRODUCT CATALOG'}
+                </p>
+                <h1 className="adm-title">
+                  {isNewItem ? 'Create' : 'Edit'}{' '}
+                  {modalType === 'deal' ? 'Daily Deal' : 'Product'}
+                </h1>
+              </div>
+
+              <div className="adm-editor-top-actions">
+                <button
+                  type="button"
+                  className="adm-btn-ghost"
+                  onClick={() => setModalType(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="adm-editor-form"
+                  className="adm-btn-primary"
+                  disabled={saving}
+                >
+                  {saving
+                    ? 'Saving...'
+                    : isNewItem
+                      ? modalType === 'deal'
+                        ? 'Create Deal'
+                        : 'Create Product'
+                      : 'Save Changes'}
+                </button>
+              </div>
+            </div>
+
+            <div className="adm-editor-layout">
+              <form
+                id="adm-editor-form"
+                className="adm-editor-card"
+                onSubmit={handleSave}
+              >
+                <div className="adm-form-row">
+                  <label className="adm-field">
+                    <span>Title</span>
+                    <input
+                      required
+                      value={formData.title || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, title: e.target.value })
+                      }
+                      placeholder="Wildflower Reserve"
+                    />
+                  </label>
+
+                  <label className="adm-field">
+                    <span>Tag</span>
+                    <input
+                      required
+                      value={formData.tag || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, tag: e.target.value })
+                      }
+                      placeholder="Raw Honey · 350g"
+                    />
+                  </label>
+                </div>
+
+                <div className="adm-form-row">
+                  <label className="adm-field">
+                    <span>Price ($)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      required
+                      value={formData.price ?? ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, price: e.target.value })
+                      }
+                    />
+                  </label>
+
+                  <label className="adm-field">
+                    <span>Original Price ($)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={formData.originalPrice ?? ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          originalPrice: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                {modalType === 'product' ? (
+                  <>
+                    <div className="adm-form-row">
+                      <label className="adm-field">
+                        <span>Category</span>
+                        <select
+                          value={formData.category || 'raw'}
+                          onChange={(e) =>
+                            setFormData({ ...formData, category: e.target.value })
+                          }
+                        >
+                          {PRODUCT_CATEGORIES.filter((c) => c.id !== 'all').map(
+                            (cat) => (
+                              <option key={cat.id} value={cat.id}>
+                                {cat.label}
+                              </option>
+                            )
+                          )}
+                        </select>
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Badge (optional)</span>
+                        <input
+                          value={formData.badge || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, badge: e.target.value })
+                          }
+                          placeholder="Bestseller"
+                        />
+                      </label>
+                    </div>
+
+                    <div className="adm-form-row">
+                      <label className="adm-field">
+                        <span>Origin (optional)</span>
+                        <input
+                          value={formData.origin || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, origin: e.target.value })
+                          }
+                          placeholder="Western Ghats, Tamil Nadu"
+                        />
+                      </label>
+
+                      <label className="adm-field">
+                        <span>Tasting Notes (optional)</span>
+                        <input
+                          value={formData.notes || ''}
+                          onChange={(e) =>
+                            setFormData({ ...formData, notes: e.target.value })
+                          }
+                          placeholder="Warm citrus, wild meadow herbs"
+                        />
+                      </label>
+                    </div>
+                  </>
+                ) : (
+                  <div className="adm-form-row adm-form-row-3">
+                    <label className="adm-field">
+                      <span>Discount Label</span>
+                      <input
+                        required
+                        value={formData.discount || ''}
+                        onChange={(e) =>
+                          setFormData({ ...formData, discount: e.target.value })
+                        }
+                        placeholder="-25%"
+                      />
+                    </label>
+
+                    <label className="adm-field">
+                      <span>Stock Left</span>
+                      <input
+                        type="number"
+                        min="0"
+                        required
+                        value={formData.stockLeft ?? 0}
+                        onChange={(e) =>
+                          setFormData({ ...formData, stockLeft: e.target.value })
+                        }
+                      />
+                    </label>
+
+                    <label className="adm-field">
+                      <span>Total Stock</span>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        value={formData.stockTotal ?? 1}
+                        onChange={(e) =>
+                          setFormData({ ...formData, stockTotal: e.target.value })
+                        }
+                      />
+                    </label>
+                  </div>
+                )}
+
+                <div className="adm-form-row">
+                  <label className="adm-field">
+                    <span>Image URL</span>
+                    <input
+                      value={formData.image || ''}
+                      onChange={(e) =>
+                        setFormData({ ...formData, image: e.target.value })
+                      }
+                      placeholder="https://..."
+                    />
+                  </label>
+
+                  <label className="adm-field">
+                    <span>Accent Color</span>
+                    <input
+                      type="color"
+                      className="adm-color-input"
+                      value={formData.accent || '#E89A1C'}
+                      onChange={(e) =>
+                        setFormData({ ...formData, accent: e.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="adm-field">
+                  <span>Description</span>
+                  <textarea
+                    rows={5}
+                    value={formData.description || ''}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
+                    placeholder="Write a rich description for shoppers..."
+                  />
+                </label>
+              </form>
+
+              {/* Live Preview Card */}
+              <aside className="adm-editor-preview-wrap" aria-label="Live preview">
+                <p className="adm-preview-label">LIVE PREVIEW</p>
+                <div className="adm-preview-card">
+                  <div className="adm-preview-media">
+                    {(modalType === 'deal' ? formData.discount : formData.badge) && (
+                      <span className="adm-preview-badge">
+                        {modalType === 'deal' ? formData.discount : formData.badge}
+                      </span>
+                    )}
+                    {formData.image ? (
+                      <img
+                        src={formData.image}
+                        alt={formData.title || 'Preview'}
+                        className="adm-preview-img"
+                      />
+                    ) : (
+                      <div className="adm-preview-placeholder">
+                        Paste an Image URL to preview
+                      </div>
+                    )}
+                  </div>
+                  <div className="adm-preview-body">
+                    <p className="adm-preview-tag">
+                      {formData.tag || 'TAG · 350G'}
+                    </p>
+                    <h3 className="adm-preview-title">
+                      {formData.title || 'Product Title'}
+                    </h3>
+                    {formData.description && (
+                      <p className="adm-preview-desc">{formData.description}</p>
+                    )}
+                    <div className="adm-preview-footer">
+                      <span className="adm-preview-price">
+                        ${formData.price || '0'}
+                      </span>
+                      {formData.originalPrice && (
+                        <span className="adm-strike">
+                          ${formData.originalPrice}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+        ) : (
+        <>
         {/* Header */}
         <header className="adm-header">
           <div>
@@ -670,207 +966,9 @@ export default function AdminApp({ onBackToStore }) {
             )}
           </div>
         )}
+        </>
+        )}
       </main>
-
-      {/* Add / Edit Modal */}
-      {modalType && (
-        <div
-          className="adm-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setModalType(null)}
-        >
-          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="adm-modal-head">
-              <h2>
-                {isNewItem ? 'Add' : 'Edit'}{' '}
-                {modalType === 'deal' ? 'Daily Deal' : 'Product'}
-              </h2>
-              <button
-                type="button"
-                className="adm-modal-close"
-                aria-label="Close"
-                onClick={() => setModalType(null)}
-              >
-                ×
-              </button>
-            </div>
-
-            <form className="adm-modal-form" onSubmit={handleSave}>
-              <div className="adm-form-row">
-                <label className="adm-field">
-                  <span>Title</span>
-                  <input
-                    required
-                    value={formData.title || ''}
-                    onChange={(e) =>
-                      setFormData({ ...formData, title: e.target.value })
-                    }
-                    placeholder="Wildflower Reserve"
-                  />
-                </label>
-
-                <label className="adm-field">
-                  <span>Tag</span>
-                  <input
-                    required
-                    value={formData.tag || ''}
-                    onChange={(e) =>
-                      setFormData({ ...formData, tag: e.target.value })
-                    }
-                    placeholder="Raw Honey · 350g"
-                  />
-                </label>
-              </div>
-
-              <div className="adm-form-row">
-                <label className="adm-field">
-                  <span>Price ($)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                    value={formData.price ?? ''}
-                    onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value })
-                    }
-                  />
-                </label>
-
-                <label className="adm-field">
-                  <span>Original Price ($)</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={formData.originalPrice ?? ''}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        originalPrice: e.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {modalType === 'product' ? (
-                <div className="adm-form-row">
-                  <label className="adm-field">
-                    <span>Category</span>
-                    <select
-                      value={formData.category || 'raw'}
-                      onChange={(e) =>
-                        setFormData({ ...formData, category: e.target.value })
-                      }
-                    >
-                      {PRODUCT_CATEGORIES.filter((c) => c.id !== 'all').map(
-                        (cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.label}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Badge (optional)</span>
-                    <input
-                      value={formData.badge || ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, badge: e.target.value })
-                      }
-                      placeholder="Bestseller"
-                    />
-                  </label>
-                </div>
-              ) : (
-                <div className="adm-form-row adm-form-row-3">
-                  <label className="adm-field">
-                    <span>Discount Label</span>
-                    <input
-                      required
-                      value={formData.discount || ''}
-                      onChange={(e) =>
-                        setFormData({ ...formData, discount: e.target.value })
-                      }
-                      placeholder="-25%"
-                    />
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Stock Left</span>
-                    <input
-                      type="number"
-                      min="0"
-                      required
-                      value={formData.stockLeft ?? 0}
-                      onChange={(e) =>
-                        setFormData({ ...formData, stockLeft: e.target.value })
-                      }
-                    />
-                  </label>
-
-                  <label className="adm-field">
-                    <span>Total Stock</span>
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      value={formData.stockTotal ?? 1}
-                      onChange={(e) =>
-                        setFormData({ ...formData, stockTotal: e.target.value })
-                      }
-                    />
-                  </label>
-                </div>
-              )}
-
-              <label className="adm-field">
-                <span>Image URL (optional)</span>
-                <input
-                  value={formData.image || ''}
-                  onChange={(e) =>
-                    setFormData({ ...formData, image: e.target.value })
-                  }
-                  placeholder="https://... or leave blank"
-                />
-              </label>
-
-              <label className="adm-field">
-                <span>Description</span>
-                <textarea
-                  rows={3}
-                  value={formData.description || ''}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  placeholder="Short description..."
-                />
-              </label>
-
-              <div className="adm-modal-actions">
-                <button
-                  type="button"
-                  className="adm-btn-ghost"
-                  onClick={() => setModalType(null)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="adm-btn-primary"
-                  disabled={saving}
-                >
-                  {saving ? 'Saving...' : 'Save Changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
