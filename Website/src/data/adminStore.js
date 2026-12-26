@@ -69,7 +69,13 @@ export async function checkApiHealth() {
 
 /* ---------- Auth ---------- */
 export function getStoredSession() {
-  return readJson(SESSION_KEY, null);
+  const session = readJson(SESSION_KEY, null);
+  const token = session?.accessToken;
+  if (!token || typeof token !== 'string' || token.split('.').length !== 3) {
+    localStorage.removeItem(SESSION_KEY);
+    return null;
+  }
+  return session;
 }
 
 export async function signInAdmin(email, password) {
