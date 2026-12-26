@@ -43,6 +43,49 @@ app.use(
 );
 app.use(express.json({ limit: '25mb' }));
 
+// Prevent browsers/proxies from caching live API responses
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
+
+function extractMissingSchemaColumn(message) {
+  const match = String(message || '').match(
+    /Could not find the '([^']+)' column/i
+  );
+  return match ? match[1] : null;
+}
+
+async function supabaseWriteWithSchemaRetry(path, method, payload, accessToken) {
+  const body = { ...payload };
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return await supabaseRequest(
+        path,
+        {
+          method,
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify(body),
+        },
+        accessToken
+      );
+    } catch (err) {
+      const missingCol = extractMissingSchemaColumn(err.message);
+      if (missingCol && Object.prototype.hasOwnProperty.call(body, missingCol)) {
+        console.warn(
+          `[futurenature-api] Skipping missing/uncached column "${missingCol}" on ${path}`
+        );
+        delete body[missingCol];
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Could not save record due to repeated schema cache errors.');
+}
+
 /* ---------- Supabase Helper ---------- */
 async function supabaseRequest(path, options = {}, accessToken = '') {
   const headers = {
@@ -255,13 +298,10 @@ app.post('/api/products', requireAuth, async (req, res) => {
     if (!payload.id || !payload.title) {
       return res.status(400).json({ error: 'Product id and title are required.' });
     }
-    const rows = await supabaseRequest(
+    const rows = await supabaseWriteWithSchemaRetry(
       '/rest/v1/products',
-      {
-        method: 'POST',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify(payload),
-      },
+      'POST',
+      payload,
       req.accessToken
     );
     return res.status(201).json(Array.isArray(rows) && rows[0] ? fromDbProduct(rows[0]) : req.body);
@@ -276,13 +316,10 @@ app.patch('/api/products/:id', requireAuth, async (req, res) => {
   try {
     const id = req.params.id;
     const payload = toDbProduct({ ...(req.body || {}), id });
-    const rows = await supabaseRequest(
+    const rows = await supabaseWriteWithSchemaRetry(
       `/rest/v1/products?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: 'PATCH',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify(payload),
-      },
+      'PATCH',
+      payload,
       req.accessToken
     );
     return res.json(Array.isArray(rows) && rows[0] ? fromDbProduct(rows[0]) : req.body);
@@ -330,13 +367,10 @@ app.post('/api/deals', requireAuth, async (req, res) => {
     if (!payload.id || !payload.title) {
       return res.status(400).json({ error: 'Deal id and title are required.' });
     }
-    const rows = await supabaseRequest(
+    const rows = await supabaseWriteWithSchemaRetry(
       '/rest/v1/daily_deals',
-      {
-        method: 'POST',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify(payload),
-      },
+      'POST',
+      payload,
       req.accessToken
     );
     return res.status(201).json(Array.isArray(rows) && rows[0] ? fromDbDeal(rows[0]) : req.body);
@@ -351,13 +385,10 @@ app.patch('/api/deals/:id', requireAuth, async (req, res) => {
   try {
     const id = req.params.id;
     const payload = toDbDeal({ ...(req.body || {}), id });
-    const rows = await supabaseRequest(
+    const rows = await supabaseWriteWithSchemaRetry(
       `/rest/v1/daily_deals?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: 'PATCH',
-        headers: { Prefer: 'return=representation' },
-        body: JSON.stringify(payload),
-      },
+      'PATCH',
+      payload,
       req.accessToken
     );
     return res.json(Array.isArray(rows) && rows[0] ? fromDbDeal(rows[0]) : req.body);
