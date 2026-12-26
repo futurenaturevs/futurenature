@@ -98,14 +98,33 @@ export default function ProductsPage({
     }, 1300);
   };
 
-  const openQuickView = (product) => {
+  const openProductView = (product) => {
     setSelectedProduct(product);
     setSizeIndex(1);
     setQty(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const getDisplayPrice = (product) => {
+    if (!product) return 0;
+    return product.displayPrice != null && product.displayPrice !== ''
+      ? Number(product.displayPrice)
+      : Number(product.price) || 0;
+  };
+
+  const getOriginalPrice = (product) => {
+    if (!product) return null;
+    const display = getDisplayPrice(product);
+    const base = Number(product.price) || 0;
+    if (base > display) return base;
+    if (product.originalPrice && Number(product.originalPrice) > display) {
+      return Number(product.originalPrice);
+    }
+    return null;
   };
 
   const modalPrice = selectedProduct
-    ? Math.round(selectedProduct.price * SIZE_OPTIONS[sizeIndex].multiplier)
+    ? Math.round(getDisplayPrice(selectedProduct) * SIZE_OPTIONS[sizeIndex].multiplier)
     : 0;
 
   return (
@@ -231,59 +250,57 @@ export default function ProductsPage({
             </p>
           ) : filteredProducts.map((product, index) => {
             const isAdded = Boolean(addedIds[product.id]);
+            const displayPrice = getDisplayPrice(product);
+            const originalPrice = getOriginalPrice(product);
             return (
               <article
                 key={product.id}
-                className="prod-card"
+                className="prod-card prod-card--clickable"
                 style={{ '--card-delay': `${index * 65}ms` }}
+                onClick={() => openProductView(product)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openProductView(product);
+                  }
+                }}
               >
-                <div
-                  className="prod-image-wrap"
-                  onClick={() => openQuickView(product)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openQuickView(product);
-                    }
-                  }}
-                >
+                <div className="prod-image-wrap">
                   {product.badge && (
                     <span className="prod-badge">{product.badge}</span>
                   )}
                   <img
                     src={product.image}
-                    alt={product.imageAlt}
+                    alt={product.imageAlt || product.title}
                     className="prod-image"
                     loading="lazy"
                   />
-                  <span className="prod-quick-hint">Quick View</span>
                 </div>
 
                 <div className="prod-body">
-                  <p className="prod-tag">{product.tag}</p>
-                  <h2
-                    className="prod-title"
-                    onClick={() => openQuickView(product)}
-                  >
-                    {product.title}
-                  </h2>
+                  {product.tag && <p className="prod-tag">{product.tag}</p>}
+                  <h2 className="prod-title">{product.title}</h2>
+                  {product.titleTa && (
+                    <p className="prod-title-ta">{product.titleTa}</p>
+                  )}
 
                   <div className="prod-footer">
                     <div className="prod-pricing">
-                      <span className="prod-price">${product.price}</span>
-                      {product.originalPrice && (
-                        <span className="prod-original">
-                          ${product.originalPrice}
-                        </span>
+                      <span className="prod-price">₹{displayPrice}</span>
+                      {originalPrice && (
+                        <span className="prod-original">₹{originalPrice}</span>
                       )}
                     </div>
 
                     <button
                       type="button"
                       className={`prod-cta${isAdded ? ' is-added' : ''}`}
-                      onClick={() => handleAdd(product, 1)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAdd(product, 1);
+                      }}
                     >
                       {isAdded ? 'Added ✓' : 'Add to bag'}
                     </button>
@@ -295,44 +312,81 @@ export default function ProductsPage({
         </div>
       </main>
 
-      {/* Quick View Modal */}
+      {/* Full-Screen Product Detail View */}
       {selectedProduct && (
         <div
-          className="prod-modal-backdrop"
+          className="prod-fullview"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="quick-view-title"
-          onClick={() => setSelectedProduct(null)}
+          aria-labelledby="product-detail-title"
         >
-          <div
-            className="prod-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="prod-fullview-topbar">
             <button
               type="button"
-              className="prod-modal-close"
-              aria-label="Close quick view"
+              className="prod-fullview-back"
+              onClick={() => setSelectedProduct(null)}
+            >
+              ← Back to Products
+            </button>
+            <button
+              type="button"
+              className="prod-fullview-close"
+              aria-label="Close product view"
               onClick={() => setSelectedProduct(null)}
             >
               ×
             </button>
+          </div>
 
-            <div className="prod-modal-media">
+          <div className="prod-fullview-grid">
+            <div className="prod-fullview-media">
               <img
                 src={selectedProduct.image}
-                alt={selectedProduct.imageAlt}
-                className="prod-modal-img"
+                alt={selectedProduct.imageAlt || selectedProduct.title}
+                className="prod-fullview-img"
               />
             </div>
 
-            <div className="prod-modal-content">
-              <p className="prod-modal-tag">
-                {selectedProduct.tag} · {selectedProduct.origin}
-              </p>
-              <h2 id="quick-view-title" className="prod-modal-title">
+            <div className="prod-fullview-content">
+              {(selectedProduct.tag || selectedProduct.origin) && (
+                <p className="prod-modal-tag">
+                  {[selectedProduct.tag, selectedProduct.origin]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
+              <h2 id="product-detail-title" className="prod-fullview-title">
                 {selectedProduct.title}
               </h2>
-              <p className="prod-modal-desc">{selectedProduct.description}</p>
+              {selectedProduct.titleTa && (
+                <p className="prod-fullview-title-ta">
+                  {selectedProduct.titleTa}
+                </p>
+              )}
+
+              <div className="prod-fullview-pricing">
+                <span className="prod-fullview-price">₹{modalPrice}</span>
+                {getOriginalPrice(selectedProduct) && (
+                  <span className="prod-fullview-original">
+                    ₹
+                    {Math.round(
+                      getOriginalPrice(selectedProduct) *
+                        SIZE_OPTIONS[sizeIndex].multiplier
+                    )}
+                  </span>
+                )}
+              </div>
+
+              {selectedProduct.description && (
+                <p className="prod-fullview-desc">
+                  {selectedProduct.description}
+                </p>
+              )}
+              {selectedProduct.descriptionTa && (
+                <p className="prod-fullview-desc-ta">
+                  {selectedProduct.descriptionTa}
+                </p>
+              )}
 
               <p className="prod-modal-label">Select jar size</p>
               <div className="prod-size-row">
@@ -375,7 +429,7 @@ export default function ProductsPage({
                     setSelectedProduct(null);
                   }}
                 >
-                  Add to bag — ${modalPrice * qty}
+                  Add to bag — ₹{modalPrice * qty}
                 </button>
               </div>
             </div>

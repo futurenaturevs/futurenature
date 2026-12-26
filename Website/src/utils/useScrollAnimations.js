@@ -4,6 +4,7 @@ const EXCLUDED_SELECTOR = [
   '.splash-overlay',
   '.circular-carousel',
   '.prod-modal-backdrop',
+  '.prod-fullview',
   '.recipe-modal-backdrop',
   '.meli-nav',
   '.adm-shell',
